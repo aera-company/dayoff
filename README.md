@@ -22,6 +22,4 @@ npm test        # cálculos do configurador
 - `src/lib/quote.ts` · cálculo do orçamento, com testes em `tools/quote.test.ts`
 - `public/media` · mídia otimizada para a web
 
-O filme da marca não está neste repositório.
-
 Next.js 16 · React 19 · Tailwind CSS 4 · Framer Motion · Lenis
