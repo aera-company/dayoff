@@ -1,0 +1,190 @@
+@import "tailwindcss";
+
+/* ============================================================
+   DAYOFF · design tokens (paleta oficial aprovada)
+   ============================================================ */
+:root {
+  --sunburn: #ff4d00;
+  --ocean: #003bff;
+  --acid: #dfff36;
+  --salt: #f5f2e9;
+  --midnight: #111111;
+  --background: var(--salt);
+  --foreground: var(--midnight);
+  --muted: #8a867b;
+  --accent: var(--sunburn);
+  --line: color-mix(in srgb, var(--midnight) 16%, transparent);
+}
+
+@theme inline {
+  --color-sunburn: var(--sunburn);
+  --color-ocean: var(--ocean);
+  --color-acid: var(--acid);
+  --color-salt: var(--salt);
+  --color-midnight: var(--midnight);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --font-sans: var(--font-archivo);
+  --font-mono: var(--font-geist-mono);
+}
+
+html,
+body {
+  background: var(--salt);
+  color: var(--midnight);
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--sunburn);
+  color: var(--salt);
+}
+
+:where(a, button, [role="button"], input, textarea, select, summary):focus-visible {
+  outline: 2px solid var(--ocean);
+  outline-offset: 3px;
+  border-radius: 999px;
+}
+.on-dark :where(a, button, [role="button"], input):focus-visible {
+  outline-color: var(--acid);
+}
+
+a,
+button,
+[role="button"] {
+  touch-action: manipulation;
+}
+button {
+  cursor: pointer;
+}
+
+/* Tipografia de marca: grotesca pesada, larga e inclinada (o movimento do
+   logotipo). Usada só em assinaturas e headlines curtas em inglês. */
+.display {
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: 118%;
+  text-transform: uppercase;
+  letter-spacing: -0.04em;
+  line-height: 0.84;
+}
+.wordmark {
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: 112%;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+.label {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.3;
+}
+
+/* ============================================================
+   HERO · o switch OFF vira a janela do filme
+   --p1: o botão desliza (0→1) · --p2: a janela abre (0→1)
+   ============================================================ */
+.hero {
+  --p1: 0;
+  --p2: 0;
+  --pill-x: 11vw;
+  --pill-top: 35svh;
+  --pill-bottom: 35svh;
+  height: 200svh;
+}
+.hero-media {
+  clip-path: inset(
+    calc((1 - var(--p2)) * var(--pill-top)) calc((1 - var(--p2)) * var(--pill-x))
+      calc((1 - var(--p2)) * var(--pill-bottom)) calc((1 - var(--p2)) * var(--pill-x)) round
+      calc((1 - var(--p2)) * 50svh)
+  );
+  will-change: clip-path;
+}
+.hero-ink {
+  color: color-mix(in srgb, var(--salt) calc(var(--p2) * 100%), var(--midnight));
+}
+.hero-ink-accent {
+  color: color-mix(in srgb, var(--salt) calc(var(--p2) * 100%), var(--sunburn));
+}
+.hero-shade {
+  opacity: calc(var(--p2) * 0.9);
+}
+.hero-knob {
+  --d: calc(100svh - var(--pill-top) - var(--pill-bottom) - 20px);
+  width: var(--d);
+  height: var(--d);
+  top: calc(var(--pill-top) + 10px);
+  left: calc(var(--pill-x) + 10px + var(--p1) * (100vw - 2 * var(--pill-x) - var(--d) - 20px));
+  opacity: calc(1 - var(--p2) * 3);
+  transform: scale(calc(1 - var(--p2) * 0.4));
+}
+.hero-line-1 {
+  bottom: calc(100svh - var(--pill-top) + 1.2svh);
+}
+.hero-line-2 {
+  top: calc(100svh - var(--pill-bottom) + 1.6svh);
+}
+@media (max-width: 767px) {
+  .hero {
+    --pill-x: 5vw;
+    --pill-top: 36svh;
+    --pill-bottom: 40svh;
+    height: 190svh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero {
+    --p1: 1 !important;
+    --p2: 1 !important;
+    height: 100svh;
+  }
+}
+
+/* faixa de texto correndo */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee {
+  animation: marquee 28s linear infinite;
+}
+
+/* esconder barra de rolagem horizontal das trilhas */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  opacity: 0.7;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

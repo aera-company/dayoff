@@ -1,0 +1,12 @@
+node_modules
+.next
+out
+*.tsbuildinfo
+.DS_Store
+.env*
+.vercel
+# processo interno da base (fora do repositório público)
+/intelligence
+/CLAUDE.md
+# filme: fora até a licença da trilha ser confirmada
+/public/media/film/*.mp4

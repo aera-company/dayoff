@@ -1,0 +1,38 @@
+/* DAYOFF SUPPLY · OFF SEASON · DROP 001
+   Coleção conceitual. Preços demonstrativos. Sem checkout.
+   `image: null` = foto de produto ainda não produzida (vira cartaz tipográfico).
+   Cada peça lista só a cor que tem foto. Novas cores entram quando forem fotografadas. */
+
+export type Variant = { id: string; name: string; hex: string };
+export type Product = {
+  sku: string;
+  index: string;
+  name: string;
+  kind: string;
+  line: string;
+  price: number;
+  image: string | null;
+  alt: string | null;
+  variants: Variant[];
+  tile: "sunburn" | "ocean" | "acid" | "midnight";
+};
+
+const SUNBURN = { id: "sunburn", name: "Sunburn", hex: "#FF4D00" };
+const SALT = { id: "salt", name: "Salt", hex: "#F5F2E9" };
+const MIDNIGHT = { id: "midnight", name: "Midnight", hex: "#111111" };
+
+export const DROP = { season: "OFF SEASON", name: "DROP 001" };
+
+export const PRODUCTS: Product[] = [
+  { sku: "off-tee", index: "001", name: "OFF Tee", kind: "Camiseta oversized", line: "Algodão pesado. O switch nas costas.", price: 240, image: "p_tee", alt: null, variants: [SALT], tile: "sunburn" },
+  { sku: "ocean-towel", index: "002", name: "Ocean Towel", kind: "Toalha premium", line: "Dois metros e vinte. Uma linha laranja.", price: 320, image: "p_toalha", alt: "sup_toalha", variants: [SALT], tile: "sunburn" },
+  { sku: "escape-bag", index: "003", name: "Escape Bag", kind: "Bolsa de praia", line: "Lona crua, fundo laranja. Cabe o dia.", price: 390, image: "p_bag", alt: "sup_bag", variants: [SALT], tile: "midnight" },
+  { sku: "off-shades", index: "004", name: "OFF Shades", kind: "Óculos", line: "Acetato preto. Para olhar o sol de frente.", price: 480, image: "p_shades", alt: "sup_shades", variants: [MIDNIGHT], tile: "midnight" },
+  { sku: "day-cap", index: "005", name: "Day Cap", kind: "Boné", line: "Aba curta, sarja lavada, bordado pequeno.", price: 180, image: "p_cap", alt: null, variants: [SALT], tile: "ocean" },
+  { sku: "dry-bag", index: "006", name: "Ocean Dry Bag", kind: "Bolsa impermeável", line: "Fecha, enrola e pula junto.", price: 290, image: "p_drybag", alt: "sup_drybag", variants: [SUNBURN], tile: "acid" },
+  { sku: "bottle", index: "007", name: "Garrafa térmica", kind: "Aço, 600 ml", line: "Gelada até o pôr do sol.", price: 210, image: "p_garrafa", alt: null, variants: [SALT], tile: "acid" },
+  { sku: "necessaire", index: "008", name: "Necessaire", kind: "Lona encerada", line: "Protetor, chave e o que mais não pode molhar.", price: 160, image: "p_necessaire", alt: null, variants: [SALT], tile: "ocean" },
+  { sku: "experience-kit", index: "009", name: "Experience Kit", kind: "Toalha, bolsa, boné e pulseira", line: "O dia inteiro numa bolsa só.", price: 890, image: "sup_kit", alt: "cm07_mesa", variants: [SALT], tile: "sunburn" },
+];
+
+export const productBySku = (sku: string) => PRODUCTS.find((p) => p.sku === sku);
