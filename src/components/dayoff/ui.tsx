@@ -218,8 +218,9 @@ export function Sheet({
 
 export function Cta({
   children, onClick, tone = "sunburn", className = "",
-}: { children: React.ReactNode; onClick?: () => void; tone?: "sunburn" | "salt" | "midnight" | "ghost"; className?: string }) {
+}: { children: React.ReactNode; onClick?: () => void; tone?: "sunburn" | "salt" | "midnight" | "ghost" | "acid"; className?: string }) {
   const tones = {
+    acid: "bg-acid text-midnight hover:bg-salt",
     sunburn: "bg-sunburn text-salt hover:bg-midnight",
     salt: "bg-salt text-midnight hover:bg-sunburn hover:text-salt",
     midnight: "bg-midnight text-salt hover:bg-sunburn",

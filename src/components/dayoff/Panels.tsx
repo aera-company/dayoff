@@ -112,7 +112,7 @@ function Bag() {
     return (
       <div className="py-10">
         <h3 className="display text-[40px]">Sacola<br />vazia.</h3>
-        <p className="mt-4 max-w-[30ch] text-[15px] leading-snug text-midnight/65">As peças do DROP 001 que você escolher aparecem aqui e entram no resumo do seu DAYOFF.</p>
+        <p className="mt-4 max-w-[30ch] text-[15px] leading-snug text-midnight/65">As peças da DAYOFF Supply que você escolher aparecem aqui.</p>
         <button type="button" onClick={() => { openPanel(null); scrollToId("supply"); }} className="mt-6 h-12 rounded-full bg-midnight px-6 text-[13px] font-extrabold uppercase tracking-[0.06em] text-salt hover:bg-sunburn">Ver a coleção</button>
       </div>
     );
@@ -165,7 +165,7 @@ function ProductView({ sku }: { sku: string }) {
           </button>
         )}
       </div>
-      <p className="label mt-5 text-sunburn">DROP 001 · {p.index}</p>
+      <p className="label mt-5 text-sunburn">{p.drop ?? "DROP 001"} · {p.index}</p>
       <h3 className="display mt-2 text-[40px]">{p.name}</h3>
       <p className="mt-2 text-[15px] font-semibold">{p.kind}</p>
       <p className="mt-1 text-[15px] leading-snug text-midnight/65">{p.line}</p>

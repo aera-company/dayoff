@@ -23,9 +23,9 @@ export function ProductArt({ p, variant, small = false }: { p: Product; variant?
   const ink = v ? (["#F5F2E9", "#DFFF36"].includes(v.hex) ? "#111111" : "#F5F2E9") : TILE[p.tile].ink;
   return (
     <div className="relative flex h-full w-full flex-col justify-between overflow-hidden p-[8%] transition-colors duration-500" style={{ background: bg, color: ink }}>
-      {!small && <span className="label pl-[30%] text-right">Off season</span>}
+      {!small && <span className="label pl-[30%] text-right">{p.season ?? "Off season"}</span>}
       <span aria-hidden className="display absolute -right-[6%] top-1/2 -translate-y-1/2 text-[min(46cqw,220px)] opacity-[0.14]" style={{ fontSize: small ? 40 : undefined }}>{p.index}</span>
-      <span className={`display relative ${small ? "text-[11px]" : "text-[clamp(26px,3.6vw,56px)]"}`}>{p.name}</span>
+      <span className={`display relative ${small ? "text-[11px]" : "text-[clamp(22px,11cqw,56px)]"}`}>{p.name}</span>
       {!small && <span className="label opacity-70">Foto em produção</span>}
     </div>
   );

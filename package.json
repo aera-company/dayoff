@@ -7,8 +7,9 @@
     "build": "next build",
     "start": "next start -p 3110",
     "lint": "eslint",
-    "test": "node --import ./tools/ts-resolve.mjs tools/quote.test.ts",
-    "media": "python3 tools/build_media.py all"
+    "test": "node --import ./tools/ts-resolve.mjs tools/quote.test.ts && node --import ./tools/ts-resolve.mjs tools/island.test.ts",
+    "media": "python3 tools/build_media.py all",
+    "media:noronha": "python3 tools/build_noronha_media.py"
   },
   "dependencies": {
     "framer-motion": "^12.38.0",

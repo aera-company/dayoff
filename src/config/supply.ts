@@ -3,6 +3,8 @@
    `image: null` = foto de produto ainda não produzida (vira cartaz tipográfico).
    Cada peça lista só a cor que tem foto. Novas cores entram quando forem fotografadas. */
 
+import { ISLAND_PRODUCTS } from "./noronha/supply";
+
 export type Variant = { id: string; name: string; hex: string };
 export type Product = {
   sku: string;
@@ -15,6 +17,8 @@ export type Product = {
   alt: string | null;
   variants: Variant[];
   tile: "sunburn" | "ocean" | "acid" | "midnight";
+  drop?: string; // rótulo da coleção no painel (padrão: DROP 001)
+  season?: string; // rótulo do cartaz sem foto (padrão: Off season)
 };
 
 const SUNBURN = { id: "sunburn", name: "Sunburn", hex: "#FF4D00" };
@@ -35,4 +39,5 @@ export const PRODUCTS: Product[] = [
   { sku: "experience-kit", index: "009", name: "Experience Kit", kind: "Toalha, bolsa, boné e pulseira", line: "O dia inteiro numa bolsa só.", price: 890, image: "sup_kit", alt: "cm07_mesa", variants: [SALT], tile: "sunburn" },
 ];
 
-export const productBySku = (sku: string) => PRODUCTS.find((p) => p.sku === sku);
+/* Uma sacola só para o site inteiro: OFF SEASON (Rio e Angra) + ISLAND DROP (Noronha). */
+export const productBySku = (sku: string) => [...PRODUCTS, ...ISLAND_PRODUCTS].find((p) => p.sku === sku);

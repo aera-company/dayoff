@@ -154,6 +154,52 @@ button {
   }
 }
 
+/* ============================================================
+   NORONHA EDITION · tema e hero (a página mergulha)
+   --w: linha d'água sobe (0→1), dirigida pelo scroll
+   ============================================================ */
+[data-edition="noronha"] {
+  --accent: var(--acid);
+}
+[data-edition="noronha"] ::selection {
+  background: var(--acid);
+  color: var(--midnight);
+}
+.nr-hero {
+  --w: 0;
+  height: 220svh;
+}
+.nr-above {
+  transform: scale(calc(1.02 + var(--w) * 0.08));
+  transform-origin: 70% 40%;
+  will-change: transform;
+}
+.nr-water {
+  clip-path: inset(calc((1 - var(--w)) * 100%) 0 0 0);
+  will-change: clip-path;
+}
+.nr-waterline {
+  top: calc((1 - var(--w)) * 100%);
+  opacity: calc(clamp(0, var(--w) * 25, 1) - clamp(0, (var(--w) - 0.96) * 25, 1));
+}
+.nr-line-a {
+  opacity: clamp(0, calc(1 - var(--w) * 2.2), 1);
+}
+.nr-line-b {
+  opacity: clamp(0, calc((var(--w) - 0.55) * 2.6), 1);
+}
+@media (max-width: 767px) {
+  .nr-hero {
+    height: 200svh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nr-hero {
+    --w: 0 !important;
+    height: 100svh;
+  }
+}
+
 /* faixa de texto correndo */
 @keyframes marquee {
   to {

@@ -1,7 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { scrollToId, useDayoff } from "@/lib/store";
+
+const NORONHA_LINKS = [
+  ["campaign", "Campanha"],
+  ["experiences", "Experiências"],
+  ["table", "Mesa"],
+  ["builder", "Monte a sua"],
+  ["supply", "Supply"],
+] as const;
 
 const LINKS = [
   ["experience", "Experiência"],
@@ -11,21 +21,23 @@ const LINKS = [
   ["supply", "Supply"],
 ] as const;
 
-function RioClock() {
+function RioClock({ zone = "America/Sao_Paulo" }: { zone?: string }) {
   const [t, setT] = useState("");
   useEffect(() => {
-    const f = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
+    const f = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: zone });
     const tick = () => setT(f.format(new Date()));
     tick();
     const id = window.setInterval(tick, 20000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [zone]);
   return <span className="tabular-nums">{t || "00:00"}</span>;
 }
 
 export function Nav() {
   const { bagCount, openPanel } = useDayoff();
   const [open, setOpen] = useState(false);
+  const noronha = usePathname()?.startsWith("/noronha") ?? false;
+  const links = noronha ? NORONHA_LINKS : LINKS;
   const go = (id: string) => {
     setOpen(false);
     scrollToId(id);
@@ -39,15 +51,24 @@ export function Nav() {
           <a href="#top" onClick={(e) => { e.preventDefault(); scrollToId("top"); }} className="wordmark pointer-events-auto text-[26px] leading-none md:text-[30px]" aria-label="DAYOFF, início">
             DAYOFF
           </a>
-          <p className="label hidden items-center gap-3 lg:flex">
-            <span>Rio de Janeiro</span>
-            <RioClock />
-            <span aria-hidden className="h-[10px] w-[20px] rounded-full border border-current" />
-            <span>Angra dos Reis</span>
-          </p>
+          {noronha ? (
+            <p className="label hidden items-center gap-3 lg:flex">
+              <span>Fernando de Noronha</span>
+              <RioClock zone="America/Noronha" />
+              <span aria-hidden className="h-[10px] w-[20px] rounded-full border border-current" />
+              <Link href="/" className="pointer-events-auto hover:underline hover:underline-offset-4">Rio · Angra</Link>
+            </p>
+          ) : (
+            <p className="label hidden items-center gap-3 lg:flex">
+              <span>Rio de Janeiro</span>
+              <RioClock />
+              <span aria-hidden className="h-[10px] w-[20px] rounded-full border border-current" />
+              <span>Angra dos Reis</span>
+            </p>
+          )}
           <nav aria-label="Principal" className="pointer-events-auto flex items-center gap-4 md:gap-5">
             <ul className="label hidden items-center gap-5 xl:flex">
-              {LINKS.map(([id, name]) => (
+              {links.map(([id, name]) => (
                 <li key={id}>
                   <button type="button" onClick={() => go(id)} className="label hover:underline hover:underline-offset-4">{name}</button>
                 </li>
@@ -64,13 +85,13 @@ export function Nav() {
       </header>
 
       {open && (
-        <div id="menu" className="fixed inset-0 z-[70] flex flex-col justify-between bg-sunburn p-5 text-salt" role="dialog" aria-modal="true" aria-label="Menu" data-lenis-prevent>
+        <div id="menu" className={`fixed inset-0 z-[70] flex flex-col justify-between p-5 ${noronha ? "bg-acid text-midnight" : "bg-sunburn text-salt"}`} role="dialog" aria-modal="true" aria-label="Menu" data-lenis-prevent>
           <div className="flex items-center justify-between">
             <span className="wordmark text-[26px] leading-none">DAYOFF</span>
             <button type="button" className="label" onClick={() => setOpen(false)} autoFocus>Fechar</button>
           </div>
           <ul className="flex flex-col gap-1">
-            {LINKS.map(([id, name], i) => (
+            {links.map(([id, name], i) => (
               <li key={id}>
                 <button type="button" onClick={() => go(id)} className="display flex items-baseline gap-3 text-left text-[13vw] leading-[0.95]">
                   {name}
@@ -79,7 +100,14 @@ export function Nav() {
               </li>
             ))}
           </ul>
-          <p className="label">Ocean Playground · Rio de Janeiro · Angra dos Reis</p>
+          {noronha ? (
+            <p className="label flex flex-wrap items-center justify-between gap-3">
+              <span>Noronha Edition · Fernando de Noronha</span>
+              <Link href="/" onClick={() => setOpen(false)} className="underline underline-offset-4">Rio · Angra</Link>
+            </p>
+          ) : (
+            <p className="label">Ocean Playground · Rio de Janeiro · Angra dos Reis</p>
+          )}
         </div>
       )}
     </>
