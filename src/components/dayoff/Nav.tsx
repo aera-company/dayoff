@@ -56,7 +56,7 @@ export function Nav() {
               <span>Fernando de Noronha</span>
               <RioClock zone="America/Noronha" />
               <span aria-hidden className="h-[10px] w-[20px] rounded-full border border-current" />
-              <Link href="/" className="pointer-events-auto hover:underline hover:underline-offset-4">Rio · Angra</Link>
+              <Link href="/rio-angra" className="pointer-events-auto hover:underline hover:underline-offset-4">Rio · Angra</Link>
             </p>
           ) : (
             <p className="label hidden items-center gap-3 lg:flex">
@@ -110,7 +110,7 @@ export function Nav() {
           {noronha ? (
             <p className="label flex flex-wrap items-center justify-between gap-3">
               <span>Noronha Edition · Fernando de Noronha</span>
-              <Link href="/" onClick={() => setOpen(false)} className="underline underline-offset-4">Rio · Angra</Link>
+              <Link href="/rio-angra" onClick={() => setOpen(false)} className="underline underline-offset-4">Rio · Angra</Link>
             </p>
           ) : (
             <p className="label flex flex-wrap items-center justify-between gap-3">

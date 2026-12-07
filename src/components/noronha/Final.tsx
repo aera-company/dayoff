@@ -44,7 +44,7 @@ export function NoronhaFinal() {
           <p className="display text-[8vw] md:col-span-6 md:text-[3.4vw]">Noronha Edition<br />Just add water.</p>
           <div className="grid content-end gap-2 md:col-span-3">
             <span className="label text-midnight/55">Mesmo universo</span>
-            <Link href="/" className="text-[20px] font-extrabold leading-tight underline underline-offset-4 hover:text-ocean">Rio de Janeiro e Angra dos Reis</Link>
+            <Link href="/rio-angra" className="text-[20px] font-extrabold leading-tight underline underline-offset-4 hover:text-ocean">Rio de Janeiro e Angra dos Reis</Link>
             <span className="label">Ocean Playground</span>
           </div>
           <div className="grid content-end gap-2 md:col-span-3">

@@ -23,7 +23,8 @@ function Summary() {
   const { config, quote, notify, reset } = useDayoff();
   const [sent, setSent] = useState(false);
   const text = quoteText(config, quote);
-  const link = () => `${window.location.origin}${window.location.pathname}#d=${encodeURIComponent(encodeConfig(config))}`;
+  // sempre /rio-angra: o link continua válido quando a raiz virar o hub de destinos
+  const link = () => `${window.location.origin}/rio-angra#d=${encodeURIComponent(encodeConfig(config))}`;
   const dest = DESTINATIONS.find((d) => d.id === config.destination)!;
   const groups = (Object.keys(GROUPS) as Group[]).map((g) => ({ g, lines: quote.lines.filter((l) => l.group === g) })).filter((x) => x.lines.length);
 

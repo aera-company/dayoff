@@ -168,7 +168,7 @@ function YourJourney({ go }: { go: (t: Tab) => void }) {
   const { bag, notify, openPanel } = useDayoff();
   const [sent, setSent] = useState(false);
   const text = journeyText(j, plan, quote);
-  const link = () => `${window.location.origin}${window.location.pathname}#j=${encodeURIComponent(encodeJourney(j))}`;
+  const link = () => `${window.location.origin}/noronha#j=${encodeURIComponent(encodeJourney(j))}`;
   const copy = async () => {
     try { await navigator.clipboard.writeText(`${text}\n\n${link()}`); notify("Proposta copiada"); }
     catch { notify("Não foi possível copiar"); }

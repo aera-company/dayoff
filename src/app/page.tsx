@@ -1,34 +1,9 @@
-import { Nav } from "@/components/dayoff/Nav";
-import { Hero } from "@/components/dayoff/Hero";
-import { Experience } from "@/components/dayoff/Experience";
-import { Playground } from "@/components/dayoff/Playground";
-import { Yacht } from "@/components/dayoff/Yacht";
-import { Configurator } from "@/components/dayoff/Configurator";
-import { Destinations, Final, MoreWays } from "@/components/dayoff/Closing";
-import { Supply } from "@/components/dayoff/Supply";
-import { Panels } from "@/components/dayoff/Panels";
-import { NoronhaChapter } from "@/components/dayoff/NoronhaChapter";
+import { RioAngraPage } from "@/components/dayoff/RioAngraPage";
 
+/* Raiz do site. Hoje mostra Rio e Angra (o que já está no ar).
+   Quando o hub de destinos ficar pronto, ele entra aqui e Rio e Angra
+   segue em /rio-angra. Links antigos de orçamento (/#d=...) devem ser
+   encaminhados pelo hub para /rio-angra#d=... */
 export default function Home() {
-  return (
-    <>
-      <a href="#experience" className="label sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-midnight focus:px-4 focus:py-3 focus:text-salt">
-        Pular para o conteúdo
-      </a>
-      <Nav />
-      <main>
-        <Hero />
-        <Experience />
-        <Playground />
-        <Yacht />
-        <Configurator />
-        <Destinations />
-        <NoronhaChapter />
-        <Supply />
-        <MoreWays />
-        <Final />
-      </main>
-      <Panels />
-    </>
-  );
+  return <RioAngraPage />;
 }
