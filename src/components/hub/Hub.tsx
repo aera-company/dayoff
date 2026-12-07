@@ -94,7 +94,6 @@ function Panel({ side, active, onEnter, mobile }: { side: Side; active: boolean;
     >
       <picture>
         <source media="(max-width: 767px)" srcSet={d.poster.m} />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={d.poster.d} alt="" className="absolute inset-0 h-full w-full object-cover" />
       </picture>
       <video ref={ref} muted loop playsInline preload="none" aria-hidden tabIndex={-1}
