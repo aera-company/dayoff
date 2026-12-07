@@ -116,7 +116,7 @@ function Bag() {
       <div className="py-10">
         <h3 className="display text-[40px]">Sacola<br />vazia.</h3>
         <p className="mt-4 max-w-[30ch] text-[15px] leading-snug text-midnight/65">As peças da DAYOFF Supply que você escolher aparecem aqui.</p>
-        <button type="button" onClick={() => { openPanel(null); scrollToId("supply"); }} className="mt-6 h-12 rounded-full bg-midnight px-6 text-[13px] font-extrabold uppercase tracking-[0.06em] text-salt hover:bg-sunburn">Ver a coleção</button>
+        <button type="button" onClick={() => { openPanel(null); if (document.getElementById("supply")) scrollToId("supply"); else window.location.href = "/rio-angra#supply"; }} className="mt-6 h-12 rounded-full bg-midnight px-6 text-[13px] font-extrabold uppercase tracking-[0.06em] text-salt hover:bg-sunburn">Ver a coleção</button>
       </div>
     );
   return (

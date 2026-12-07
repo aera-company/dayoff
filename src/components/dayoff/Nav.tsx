@@ -36,8 +36,10 @@ function RioClock({ zone = "America/Sao_Paulo" }: { zone?: string }) {
 export function Nav() {
   const { bagCount, openPanel } = useDayoff();
   const [open, setOpen] = useState(false);
-  const noronha = usePathname()?.startsWith("/noronha") ?? false;
-  const links = noronha ? NORONHA_LINKS : LINKS;
+  const path = usePathname() ?? "/";
+  const noronha = path.startsWith("/noronha");
+  const hub = path === "/";
+  const links = hub ? [] : noronha ? NORONHA_LINKS : LINKS;
   const go = (id: string) => {
     setOpen(false);
     scrollToId(id);
@@ -48,10 +50,24 @@ export function Nav() {
       {/* camada que inverte sobre qualquer fundo */}
       <header className="pointer-events-none fixed inset-x-0 top-0 z-[60] text-white mix-blend-difference">
         <div className="flex items-center justify-between px-4 py-4 md:px-8 md:py-5">
-          <a href="#top" onClick={(e) => { e.preventDefault(); scrollToId("top"); }} className="wordmark pointer-events-auto text-[26px] leading-none md:text-[30px]" aria-label="DAYOFF, início">
-            DAYOFF
-          </a>
-          {noronha ? (
+          {hub ? (
+            <a href="#top" onClick={(e) => { e.preventDefault(); scrollToId("top"); }} className="wordmark pointer-events-auto text-[26px] leading-none md:text-[30px]" aria-label="DAYOFF, início">
+              DAYOFF
+            </a>
+          ) : (
+            <Link href="/" className="wordmark pointer-events-auto text-[26px] leading-none md:text-[30px]" aria-label="DAYOFF, escolher destino">
+              DAYOFF
+            </Link>
+          )}
+          {hub ? (
+            <p className="label hidden items-center gap-3 lg:flex">
+              <span>Rio de Janeiro</span>
+              <RioClock />
+              <span aria-hidden className="h-[10px] w-[20px] rounded-full border border-current" />
+              <span>Fernando de Noronha</span>
+              <RioClock zone="America/Noronha" />
+            </p>
+          ) : noronha ? (
             <p className="label hidden items-center gap-3 lg:flex">
               <span>Fernando de Noronha</span>
               <RioClock zone="America/Noronha" />
@@ -73,7 +89,13 @@ export function Nav() {
                   <button type="button" onClick={() => go(id)} className="label hover:underline hover:underline-offset-4">{name}</button>
                 </li>
               ))}
-              {!noronha && (
+              {hub && (
+                <>
+                  <li><Link href="/rio-angra" className="label hover:underline hover:underline-offset-4">Rio · Angra</Link></li>
+                  <li><Link href="/noronha" className="label hover:underline hover:underline-offset-4">Noronha</Link></li>
+                </>
+              )}
+              {!noronha && !hub && (
                 <li>
                   <Link href="/noronha" className="label inline-flex items-center gap-2 rounded-full border border-current px-3 py-1.5 hover:bg-white hover:text-black">
                     Noronha Edition
@@ -106,12 +128,22 @@ export function Nav() {
                 </button>
               </li>
             ))}
+            {hub && [["/rio-angra", "Rio & Angra"], ["/noronha", "Noronha"]].map(([href, name], i) => (
+              <li key={href}>
+                <Link href={href} onClick={() => setOpen(false)} className="display flex items-baseline gap-3 text-left text-[13vw] leading-[0.95]">
+                  {name}
+                  <span className="label not-italic opacity-70">0{i + 1}</span>
+                </Link>
+              </li>
+            ))}
           </ul>
           {noronha ? (
             <p className="label flex flex-wrap items-center justify-between gap-3">
               <span>Noronha Edition · Fernando de Noronha</span>
               <Link href="/rio-angra" onClick={() => setOpen(false)} className="underline underline-offset-4">Rio · Angra</Link>
             </p>
+          ) : hub ? (
+            <p className="label">Ocean Playground · Choose your water</p>
           ) : (
             <p className="label flex flex-wrap items-center justify-between gap-3">
               <span>Ocean Playground · Rio de Janeiro · Angra dos Reis</span>

@@ -10,8 +10,7 @@ import { Panels } from "@/components/dayoff/Panels";
 import { NoronhaChapter } from "@/components/dayoff/NoronhaChapter";
 
 /* DAYOFF · Ocean Playground · Rio de Janeiro e Angra dos Reis.
-   Mora em /rio-angra. Enquanto o hub de destinos não existe, a raiz (/)
-   também mostra esta página. */
+   Mora em /rio-angra. A raiz (/) é o hub de destinos. */
 export function RioAngraPage() {
   return (
     <>
