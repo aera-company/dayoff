@@ -1,7 +1,13 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useState } from "react";
-import { computeQuote, decodeConfig, DEFAULT_CONFIG, sanitize, type BagItem, type Config, type Quote } from "./quote";
+import { productBySku } from "@/config/supply";
+import { computeQuote, decodeConfig, DEFAULT_CONFIG, encodeConfig, sanitize, type BagItem, type Config, type Quote } from "./quote";
+
+/* Estado salvo no navegador: o configurador de Rio e Angra e a sacola
+   (uma só para o site). Noronha guarda a própria jornada em island-store. */
+const KEY_CONFIG = "dayoff.rio-angra.v1";
+const KEY_BAG = "dayoff.bag.v1";
 
 type State = { config: Config; bag: BagItem[] };
 type Action =
@@ -9,6 +15,7 @@ type Action =
   | { type: "load"; config: Config }
   | { type: "bag-add"; sku: string; variant: string }
   | { type: "bag-qty"; sku: string; variant: string; qty: number }
+  | { type: "restore"; config: Config | null; bag: BagItem[] }
   | { type: "reset" };
 
 function reducer(s: State, a: Action): State {
@@ -29,6 +36,8 @@ function reducer(s: State, a: Action): State {
           .map((b) => (b.sku === a.sku && b.variant === a.variant ? { ...b, qty: a.qty } : b))
           .filter((b) => b.qty > 0),
       };
+    case "restore":
+      return { config: a.config ? sanitize(a.config) : s.config, bag: a.bag.length ? a.bag : s.bag };
     case "reset":
       return { config: DEFAULT_CONFIG, bag: [] };
   }
@@ -70,6 +79,29 @@ export function DayoffProvider({ children }: { children: React.ReactNode }) {
     window.addEventListener("hashchange", load);
     return () => window.removeEventListener("hashchange", load);
   }, []);
+
+  // restaura o que ficou salvo (o link compartilhado #d= tem prioridade sobre o configurador)
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      try {
+        const hasLink = /[#&]d=/.test(window.location.hash);
+        const c = !hasLink ? window.localStorage.getItem(KEY_CONFIG) : null;
+        const b = JSON.parse(window.localStorage.getItem(KEY_BAG) || "[]") as BagItem[];
+        const bag = Array.isArray(b) ? b.filter((x) => x && productBySku(x.sku) && x.qty > 0).map((x) => ({ sku: x.sku, variant: String(x.variant), qty: Math.min(99, Math.round(x.qty)) })) : [];
+        dispatch({ type: "restore", config: c ? decodeConfig(c) : null, bag });
+      } catch { /* sem armazenamento */ }
+      setReady(true);
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, []);
+  useEffect(() => {
+    if (!ready) return;
+    try {
+      window.localStorage.setItem(KEY_CONFIG, encodeConfig(state.config));
+      window.localStorage.setItem(KEY_BAG, JSON.stringify(state.bag));
+    } catch { /* ignora */ }
+  }, [state, ready]);
 
   // trava o scroll da página enquanto um painel está aberto
   useEffect(() => {

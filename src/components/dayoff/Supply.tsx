@@ -23,25 +23,25 @@ export function ProductArt({ p, variant, small = false }: { p: Product; variant?
   const ink = v ? (["#F5F2E9", "#DFFF36"].includes(v.hex) ? "#111111" : "#F5F2E9") : TILE[p.tile].ink;
   return (
     <div className="relative flex h-full w-full flex-col justify-between overflow-hidden p-[8%] transition-colors duration-500" style={{ background: bg, color: ink }}>
-      {!small && <span className="label pl-[30%] text-right">Off season</span>}
+      {!small && <span className="label pl-[30%] text-right">{p.season ?? "Summer drop"}</span>}
       <span aria-hidden className="display absolute -right-[6%] top-1/2 -translate-y-1/2 text-[min(46cqw,220px)] opacity-[0.14]" style={{ fontSize: small ? 40 : undefined }}>{p.index}</span>
-      <span className={`display relative ${small ? "text-[11px]" : "text-[clamp(26px,3.6vw,56px)]"}`}>{p.name}</span>
+      <span className={`display relative ${small ? "text-[11px]" : "text-[clamp(22px,11cqw,56px)]"}`}>{p.name}</span>
       {!small && <span className="label opacity-70">Foto em produção</span>}
     </div>
   );
 }
 
-export function Supply() {
+export function Supply({ id = "supply", season = DROP.season, name = DROP.name }: { id?: string; season?: string; name?: string } = {}) {
   const { openPanel, addToBag, notify, bagCount } = useDayoff();
   return (
-    <section id="supply" className="relative bg-salt px-4 pb-24 pt-24 md:px-8 md:pb-36 md:pt-36">
+    <section id={id} className="relative bg-salt px-4 pb-24 pt-24 md:px-8 md:pb-36 md:pt-36">
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div>
           <Reveal><Tag className="text-sunburn">DAYOFF Supply</Tag></Reveal>
-          <h2 className="display mt-6 text-[17vw] md:text-[10.4vw]">{DROP.season}<span className="text-sunburn">.</span></h2>
+          <h2 className="display mt-6 text-[17vw] md:text-[10.4vw]">{season}<span className="text-sunburn">.</span></h2>
         </div>
         <div className="md:pb-4 md:text-right">
-          <p className="display text-[9vw] text-ocean md:text-[3.2vw]">{DROP.name}</p>
+          <p className="display text-[9vw] text-ocean md:text-[3.2vw]">{name}</p>
           <p className="mt-3 max-w-[32ch] text-[16px] font-medium leading-snug text-midnight/70 md:ml-auto">
             O que sobra do dia quando o dia acaba. Nove peças para levar o mar para a segunda-feira.
           </p>

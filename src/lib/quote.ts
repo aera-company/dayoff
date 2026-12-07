@@ -5,7 +5,7 @@ import {
   SERVICES, TOYS,
   type DestinationId, type DrinksId, type DurationId, type FoodId, type GuestKitId, type OccasionId,
 } from "../config/pricing";
-import { productBySku } from "../config/supply";
+import { productBySku, variantLabel } from "../config/supply";
 
 export type BagItem = { sku: string; variant: string; qty: number };
 
@@ -103,8 +103,7 @@ export function computeQuote(input: Config, bag: BagItem[] = []): Quote {
   for (const item of bag) {
     const p = productBySku(item.sku);
     if (!p) continue;
-    const v = p.variants.find((x) => x.id === item.variant);
-    add("supply", p.name, v ? v.name : "", clamp(item.qty, 0, 99), p.price);
+    add("supply", p.name, variantLabel(p, item.variant), clamp(item.qty, 0, 99), p.price);
   }
 
   const total = lines.reduce((s, l) => s + l.total, 0);

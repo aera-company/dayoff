@@ -20,7 +20,10 @@ export const metadata: Metadata = {
   title: "DAYOFF · Ocean Playground",
   description:
     "Out of office. Into the ocean. Monte o seu dia no mar no Rio de Janeiro ou em Angra dos Reis. Projeto conceitual da AERA.",
-  metadataBase: new URL("http://localhost:3000"),
+  // na Vercel usa o domínio de produção do projeto; no dev, a porta local
+  metadataBase: new URL(
+    process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3110",
+  ),
   robots: { index: false, follow: false },
 };
 

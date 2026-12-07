@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { DESTINATIONS } from "@/config/pricing";
 import { whatsappUrl } from "@/config/integrations";
-import { productBySku } from "@/config/supply";
+import { usePathname } from "next/navigation";
+import { productBySku, variantLabel } from "@/config/supply";
 import { brl, encodeConfig, formatDate, quoteText, type Group } from "@/lib/quote";
 import { scrollToId, useDayoff } from "@/lib/store";
 import { Sheet, Stepper, img } from "./ui";
@@ -22,7 +23,8 @@ function Summary() {
   const { config, quote, notify, reset } = useDayoff();
   const [sent, setSent] = useState(false);
   const text = quoteText(config, quote);
-  const link = () => `${window.location.origin}${window.location.pathname}#d=${encodeURIComponent(encodeConfig(config))}`;
+  // sempre /rio-angra: o link continua válido quando a raiz virar o hub de destinos
+  const link = () => `${window.location.origin}/rio-angra#d=${encodeURIComponent(encodeConfig(config))}`;
   const dest = DESTINATIONS.find((d) => d.id === config.destination)!;
   const groups = (Object.keys(GROUPS) as Group[]).map((g) => ({ g, lines: quote.lines.filter((l) => l.group === g) })).filter((x) => x.lines.length);
 
@@ -107,13 +109,14 @@ function Summary() {
 
 function Bag() {
   const { bag, setBagQty, openPanel } = useDayoff();
+  const noronha = usePathname()?.startsWith("/noronha") ?? false;
   const bagTotal = bag.reduce((s, b) => s + (productBySku(b.sku)?.price ?? 0) * b.qty, 0);
   if (!bag.length)
     return (
       <div className="py-10">
         <h3 className="display text-[40px]">Sacola<br />vazia.</h3>
-        <p className="mt-4 max-w-[30ch] text-[15px] leading-snug text-midnight/65">As peças do DROP 001 que você escolher aparecem aqui e entram no resumo do seu DAYOFF.</p>
-        <button type="button" onClick={() => { openPanel(null); scrollToId("supply"); }} className="mt-6 h-12 rounded-full bg-midnight px-6 text-[13px] font-extrabold uppercase tracking-[0.06em] text-salt hover:bg-sunburn">Ver a coleção</button>
+        <p className="mt-4 max-w-[30ch] text-[15px] leading-snug text-midnight/65">As peças da DAYOFF Supply que você escolher aparecem aqui.</p>
+        <button type="button" onClick={() => { openPanel(null); if (document.getElementById("supply")) scrollToId("supply"); else window.location.href = "/rio-angra#supply"; }} className="mt-6 h-12 rounded-full bg-midnight px-6 text-[13px] font-extrabold uppercase tracking-[0.06em] text-salt hover:bg-sunburn">Ver a coleção</button>
       </div>
     );
   return (
@@ -122,13 +125,12 @@ function Bag() {
       <ul className="mt-5">
         {bag.map((b) => {
           const p = productBySku(b.sku)!;
-          const v = p.variants.find((x) => x.id === b.variant);
           return (
             <li key={b.sku + b.variant} className="flex items-center gap-4 border-t border-midnight/15 py-4">
               <div className="h-20 w-16 shrink-0 overflow-hidden rounded-[10px]"><ProductArt p={p} small /></div>
               <div className="min-w-0 flex-1">
                 <p className="text-[15px] font-extrabold leading-tight">{p.name}</p>
-                <p className="label mt-1 text-midnight/55">{v?.name} · {brl(p.price)}</p>
+                <p className="label mt-1 text-midnight/55">{variantLabel(p, b.variant)} · {brl(p.price)}</p>
               </div>
               <Stepper value={b.qty} min={0} max={99} onChange={(q) => setBagQty(b.sku, b.variant, q)} label={p.name} />
             </li>
@@ -139,8 +141,12 @@ function Bag() {
         <span className="label">Subtotal demonstrativo</span>
         <span className="display text-[32px] tabular-nums">{brl(bagTotal)}</span>
       </div>
-      <p className="mt-3 text-[12px] leading-snug text-midnight/60">Sacola demonstrativa, sem checkout. As peças já estão somadas ao resumo do seu DAYOFF.</p>
-      <button type="button" onClick={() => openPanel("summary")} className="mt-5 h-14 w-full rounded-full bg-sunburn text-[14px] font-extrabold uppercase tracking-[0.06em] text-salt hover:bg-midnight">Ver no meu DAYOFF</button>
+      <p className="mt-3 text-[12px] leading-snug text-midnight/60">Sacola demonstrativa, sem checkout. {noronha ? "As peças entram na estimativa da sua jornada." : "As peças já estão somadas ao resumo do seu DAYOFF."}</p>
+      {noronha ? (
+        <button type="button" onClick={() => { openPanel(null); scrollToId("builder"); }} className="mt-5 h-14 w-full rounded-full bg-midnight text-[14px] font-extrabold uppercase tracking-[0.06em] text-salt hover:bg-ocean">Ver na minha jornada</button>
+      ) : (
+        <button type="button" onClick={() => openPanel("summary")} className="mt-5 h-14 w-full rounded-full bg-sunburn text-[14px] font-extrabold uppercase tracking-[0.06em] text-salt hover:bg-midnight">Ver no meu DAYOFF</button>
+      )}
     </div>
   );
 }
@@ -150,6 +156,7 @@ function ProductView({ sku }: { sku: string }) {
   const p = productBySku(sku)!;
   const [variant, setVariant] = useState(p.variants[0].id);
   const [alt, setAlt] = useState(false);
+  const [size, setSize] = useState(p.sizes ? p.sizes[Math.min(1, p.sizes.length - 1)] : "");
   return (
     <div>
       <div className="relative aspect-[4/5] overflow-hidden rounded-[20px]">
@@ -165,10 +172,19 @@ function ProductView({ sku }: { sku: string }) {
           </button>
         )}
       </div>
-      <p className="label mt-5 text-sunburn">DROP 001 · {p.index}</p>
+      <p className="label mt-5 text-sunburn">{p.drop ?? "DROP 001"} · {p.index}</p>
       <h3 className="display mt-2 text-[40px]">{p.name}</h3>
       <p className="mt-2 text-[15px] font-semibold">{p.kind}</p>
       <p className="mt-1 text-[15px] leading-snug text-midnight/65">{p.line}</p>
+      {p.detail && <p className="label mt-3 leading-relaxed text-midnight/55">{p.detail}</p>}
+      {p.sizes && (
+        <div role="radiogroup" aria-label="Tamanho" className="mt-5 flex items-center gap-2">
+          {p.sizes.map((s) => (
+            <button key={s} type="button" role="radio" aria-checked={size === s} onClick={() => setSize(s)}
+              className={`label h-11 min-w-11 rounded-full border px-3 ${size === s ? "border-midnight bg-midnight text-salt" : "border-midnight/30 hover:border-midnight"}`}>{s}</button>
+          ))}
+        </div>
+      )}
       <div className="mt-5 flex items-center justify-between gap-4">
         <div role="radiogroup" aria-label="Cor" className="flex items-center gap-2">
           {p.variants.map((v) => (
@@ -181,7 +197,7 @@ function ProductView({ sku }: { sku: string }) {
         </div>
         <span className="display text-[30px] tabular-nums">{brl(p.price)}</span>
       </div>
-      <button type="button" onClick={() => { addToBag(p.sku, variant); notify(`${p.name} na sacola`); }} className="mt-5 h-14 w-full rounded-full bg-midnight text-[14px] font-extrabold uppercase tracking-[0.06em] text-salt hover:bg-sunburn">
+      <button type="button" onClick={() => { addToBag(p.sku, size ? `${variant}:${size}` : variant); notify(`${p.name} na sacola`); }} className="mt-5 h-14 w-full rounded-full bg-midnight text-[14px] font-extrabold uppercase tracking-[0.06em] text-salt hover:bg-sunburn">
         Adicionar à sacola
       </button>
       <p className="mt-3 text-[12px] leading-snug text-midnight/60">Coleção conceitual, preço demonstrativo. Sem checkout nesta fase.</p>
