@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 
-export const img = (id: string) => `/media/img/${id}.webp`;
+export const img = (id: string) => (id.startsWith("/") ? id : `/media/img/${id}.webp`);
 export const clip = (id: string) => `/media/clips/${id}.mp4`;
 export const clipPoster = (id: string) => `/media/clips/${id}.jpg`;
 
@@ -64,11 +64,11 @@ export function LoopVideo({
 /* O switch da marca como controle. Liga sempre para a direita. */
 export function Switch({
   on, onChange, label, size = "md", tone = "sunburn",
-}: { on: boolean; onChange: (v: boolean) => void; label: string; size?: "sm" | "md" | "lg"; tone?: "sunburn" | "salt" }) {
+}: { on: boolean; onChange: (v: boolean) => void; label: string; size?: "sm" | "md" | "lg"; tone?: "sunburn" | "salt" | "acid" }) {
   const dim = size === "lg" ? { w: 84, h: 44 } : size === "sm" ? { w: 40, h: 22 } : { w: 56, h: 30 };
   const pad = size === "sm" ? 3 : 4;
   const knob = dim.h - pad * 2;
-  const onColor = tone === "salt" ? "var(--salt)" : "var(--sunburn)";
+  const onColor = tone === "salt" ? "var(--salt)" : tone === "acid" ? "var(--acid)" : "var(--sunburn)";
   return (
     <button
       type="button"
@@ -83,7 +83,7 @@ export function Switch({
         className="absolute rounded-full transition-transform duration-300 ease-[cubic-bezier(.3,1.4,.5,1)]"
         style={{
           width: knob, height: knob, top: pad, left: pad,
-          background: on && tone === "salt" ? "var(--sunburn)" : "var(--salt)",
+          background: on && tone === "salt" ? "var(--sunburn)" : on && tone === "acid" ? "var(--midnight)" : "var(--salt)",
           transform: `translateX(${on ? dim.w - knob - pad * 2 : 0}px)`,
           boxShadow: "0 1px 3px rgba(0,0,0,.25)",
         }}

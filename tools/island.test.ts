@@ -1,96 +1,117 @@
-// uso: npm test  (node --import ./tools/ts-resolve.mjs tools/island.test.ts)
+// uso: npm test
 import assert from "node:assert/strict";
-import { CURATION_RATE, DEEP_BLUE_PRICES, PRICES } from "../src/config/noronha/pricing.ts";
+import { CURATION_RATE, PRICES } from "../src/config/noronha/pricing.ts";
+import { RULES } from "../src/config/noronha/rules.ts";
+import { ACTIVITIES } from "../src/config/noronha/activities.ts";
 import {
-  DEFAULT_JOURNEY, decodeJourney, encodeJourney, planIsland, quoteIsland, sanitizeJourney, type Journey,
+  DEFAULT_JOURNEY, decodeJourney, encodeJourney, hoursToFlight, nextDayFor, planIsland, quoteIsland, sanitizeJourney, type Journey,
 } from "../src/lib/island.ts";
 
+const J = (p: Partial<Journey> = {}): Journey => ({ ...DEFAULT_JOURNEY, picks: {}, pin: {}, ...p });
+const dayOf = (j: Journey, id: string) => planIsland(j).days.find((d) => d.items.some((i) => i.id === id));
 let n = 0;
-const t = (name: string, fn: () => void) => { fn(); n++; console.log("ok ·", name); };
-const J = (patch: Partial<Omit<Journey, "picks">> & { picks?: Partial<Journey["picks"]> }): Journey =>
-  sanitizeJourney({ ...DEFAULT_JOURNEY, ...patch, picks: { ...DEFAULT_JOURNEY.picks, ...(patch.picks ?? {}) } } as Journey);
+const t = (name: string, fn: () => void) => { fn(); n++; console.log("ok", name); };
 
-t("jornada padrão cabe e soma certo", () => {
-  const j = J({});
-  const plan = planIsland(j);
-  assert.equal(plan.days.length, j.nights + 1);
-  assert.equal(plan.overflow.length, 0);
-  const q = quoteIsland(j, plan);
-  const sub = DEEP_BLUE_PRICES.snorkel.value * 2 + (PRICES["ocean-flow"] as { value: number }).value * 2 + PRICES["golden-hours"].value;
-  assert.equal(q.subtotal, sub);
-  assert.equal(q.total, sub + Math.round(sub * CURATION_RATE));
+t("toda atividade tem preço e imagem", () => {
+  for (const a of ACTIVITIES) { assert.ok(PRICES[a.id], a.id); assert.ok(a.image, a.id); }
 });
 
-t("cilindro nunca no último dia nem na tarde da véspera", () => {
-  for (const nights of [2, 3, 4, 7]) {
-    const plan = planIsland(J({ nights, dbMode: "credenciado", rhythm: "selvagem", picks: { "deep-blue": 3 } }));
-    const total = plan.days.length;
-    for (const d of plan.days) {
-      if (d.index === total - 1) assert.ok(!Object.values(d.slots).includes("deep-blue"));
-      if (d.index === total - 2) assert.notEqual(d.slots.afternoon, "deep-blue");
-    }
+t("participantes por atividade nunca passam dos viajantes", () => {
+  const j = sanitizeJourney(J({ people: 3, picks: { canoa: 9, snorkel: 2, inventada: 4 } }));
+  assert.equal(j.picks.canoa, 3); assert.equal(j.picks.snorkel, 2); assert.equal(j.picks.inventada, undefined);
+});
+
+t("datas definem a duração; saída antes da chegada é corrigida", () => {
+  assert.equal(sanitizeJourney(J({ arrive: "2027-03-10", leave: "2027-03-15" })).nights, 5);
+  const bad = sanitizeJourney(J({ arrive: "2027-03-10", leave: "2027-03-09" }));
+  assert.equal(bad.nights, 2); assert.equal(bad.leave, "2027-03-12");
+  assert.equal(sanitizeJourney(J({ arrive: "2027-03-10", leave: "", nights: 4 })).leave, "2027-03-14");
+});
+
+t("reduzir viajantes reduz participantes", () => {
+  assert.equal(sanitizeJourney(J({ people: 2, picks: { jantar: 4 } })).picks.jantar, 2);
+});
+
+t("canoa só de manhã e nunca no dia da chegada", () => {
+  const d = dayOf(J({ picks: { canoa: 2 } }), "canoa")!;
+  assert.equal(d.items[0].slot, "morning"); assert.notEqual(d.kind, "arrival");
+});
+
+t("mergulho com cilindro respeita o intervalo antes do voo", () => {
+  const j = J({ nights: 3, picks: { batismo: 2 }, pin: { batismo: 3 } });
+  const p = planIsland(j);
+  const d = p.days.find((x) => x.items.some((i) => i.id === "batismo"))!;
+  assert.notEqual(d.kind, "departure");
+  assert.ok(hoursToFlight(d.index, d.items[0].slot, 3) >= RULES.noFlyHoursAfterScuba);
+  assert.ok(p.notices.length === 1 && /voo/.test(p.notices[0]));
+  // véspera: manhã cabe (26 h), tarde não (21 h)
+  assert.ok(hoursToFlight(2, "morning", 3) >= 24); assert.ok(hoursToFlight(2, "afternoon", 3) < 24);
+});
+
+t("a regra do voo é configurável", () => {
+  const old = RULES.noFlyHoursAfterScuba;
+  RULES.noFlyHoursAfterScuba = 48;
+  const d = dayOf(J({ nights: 3, picks: { autonomo: 2 }, pin: { autonomo: 2 } }), "autonomo")!;
+  assert.ok(d.index <= 1);
+  RULES.noFlyHoursAfterScuba = old;
+});
+
+t("um cilindro por dia e nada de duas atividades puxadas juntas", () => {
+  const p = planIsland(J({ nights: 4, picks: { autonomo: 2, batismo: 2, canoa: 2, trilha: 2 } }));
+  for (const d of p.days) {
+    assert.ok(d.items.filter((i) => ACTIVITIES.find((a) => a.id === i.id)!.scuba).length <= 1);
+    assert.ok(d.items.filter((i) => ACTIVITIES.find((a) => a.id === i.id)!.effort).length <= 1);
   }
+  assert.equal(p.unplaced.length, 0);
 });
 
-t("Ocean Flow sempre de manhã", () => {
-  const plan = planIsland(J({ picks: { "ocean-flow": 2 } }));
-  for (const d of plan.days)
-    for (const [slot, id] of Object.entries(d.slots)) if (id === "ocean-flow") assert.equal(slot, "morning");
-  assert.equal(plan.placed["ocean-flow"], 2);
+t("limite de atividades por dia e um item por turno", () => {
+  const p = planIsland(J({ nights: 2, picks: { snorkel: 2, bike: 2, barco: 2, mirantes: 2, ilha: 2, trilha: 2, canoa: 2 } }));
+  for (const d of p.days) {
+    assert.ok(d.items.filter((i) => i.slot === "morning" || i.slot === "afternoon").length <= RULES.maxActivePerDay);
+    assert.equal(new Set(d.items.map((i) => i.slot)).size, d.items.length);
+  }
+  assert.ok(p.unplaced.length > 0 && p.warnings.some((w) => /Não coube/.test(w)));
 });
 
-t("ritmo Devagar com tudo em 2 noites avisa ilha cheia", () => {
-  const plan = planIsland(J({
-    nights: 2, rhythm: "devagar",
-    picks: { "deep-blue": 2, "ocean-flow": 2, "water-ride": 2, "wild-trails": 2, "island-cruise": 1, "island-table": 2, "golden-hours": 2 },
-  }));
-  assert.ok(plan.overflow.length > 0);
-  assert.ok(plan.warnings.some((w) => w.includes("ilha está cheia")));
+t("dia preferido é respeitado quando é válido", () => {
+  assert.equal(dayOf(J({ picks: { bike: 2 }, pin: { bike: 3 } }), "bike")!.index, 3);
 });
 
-t("preço por grupo não multiplica por pessoa", () => {
-  const base = { picks: { "deep-blue": 0, "ocean-flow": 0, "golden-hours": 0, "wild-trails": 1 } };
-  const a = quoteIsland(J({ ...base, people: 2 }));
-  const b = quoteIsland(J({ ...base, people: 8 }));
-  assert.equal(a.subtotal, PRICES["wild-trails"].value);
-  assert.equal(b.subtotal, PRICES["wild-trails"].value);
+t("reorganizar: próximo dia válido, sem cair no dia da volta para a tarde", () => {
+  const j = J({ nights: 3, picks: { almoco: 2 }, pin: { almoco: 2 } });
+  const p = planIsland(j);
+  assert.equal(nextDayFor(j, p, "almoco", 1), null);
+  assert.equal(nextDayFor(j, p, "almoco", -1), 1);
 });
 
-t("grupo acima da capacidade do Island Cruise paga duas saídas", () => {
-  const q = quoteIsland(J({ people: 12, picks: { "deep-blue": 0, "ocean-flow": 0, "golden-hours": 0, "island-cruise": 1 } }));
-  assert.equal(q.subtotal, PRICES["island-cruise"].value * 2);
+t("valores: por pessoa, por grupo, curadoria, supply e por viajante", () => {
+  const j = J({ people: 4, picks: { canoa: 3, "barco-privativo": 4, ilha: 4 } });
+  const q = quoteIsland(j, planIsland(j), 500);
+  const exp = 290 * 3 + 3400 + 900;
+  assert.equal(q.experiences, exp);
+  assert.equal(q.curation, Math.round(exp * CURATION_RATE));
+  assert.equal(q.total, exp + q.curation + 500);
+  assert.equal(q.perPerson, Math.ceil(q.total / 4));
+  // grupo maior que a capacidade vira duas saídas
+  assert.equal(quoteIsland(J({ people: 6, picks: { ilha: 6 } })).experiences, 1800);
 });
 
-t("link: codificar e decodificar devolve o mesmo estado", () => {
-  const j = J({ date: "2027-03-14", nights: 6, people: 5, rhythm: "selvagem", occasion: "amigos", dbMode: "batismo", picks: { "island-table": 3 } });
+t("tirar uma atividade atualiza o total; o que não coube não é cobrado", () => {
+  const a = J({ picks: { snorkel: 2, jantar: 2 } });
+  const b = J({ picks: { snorkel: 2 } });
+  assert.equal(quoteIsland(a).experiences - quoteIsland(b).experiences, 680);
+  const full = J({ nights: 2, picks: { snorkel: 2, bike: 2, barco: 2, mirantes: 2, ilha: 2, trilha: 2 } });
+  const p = planIsland(full);
+  assert.equal(quoteIsland(full, p).lines.length, p.days.reduce((s, d) => s + d.items.length, 0));
+});
+
+t("link compartilhado vai e volta", () => {
+  const j = sanitizeJourney(J({ arrive: "2027-05-02", leave: "2027-05-07", people: 4, party: "amigos", prefs: ["agua", "mesa"], picks: { batismo: 2, "frutos-do-mar": 4, canoa: 4 }, pin: { canoa: 2 } }));
   assert.deepEqual(decodeJourney(encodeJourney(j)), j);
-});
-
-t("link inválido é saneado ou recusado sem quebrar", () => {
+  const k = sanitizeJourney(J({ nights: 6, picks: { sunset: 2 } }));
+  assert.deepEqual(decodeJourney(encodeJourney(k)), k);
   assert.equal(decodeJourney("lixo"), null);
-  const j = decodeJourney("abc~99~-4~xx~yy~zz~9~9~9~9~9~9~9")!;
-  assert.equal(j.date, "");
-  assert.equal(j.nights, 10);
-  assert.equal(j.people, 1);
-  assert.equal(j.rhythm, "equilibrado");
-  assert.equal(j.picks["island-cruise"], 1);
 });
 
-t("curadoria só sobre as experiências", () => {
-  const q = quoteIsland(J({ picks: { "island-table": 2 } }));
-  assert.equal(q.curation, Math.round(q.subtotal * CURATION_RATE));
-  assert.equal(q.total, q.subtotal + q.curation);
-});
-
-t("valor por pessoa arredonda para cima em reais inteiros", () => {
-  const q = quoteIsland(J({ people: 3 }));
-  assert.equal(q.perPerson, Math.ceil(q.total / 3));
-  assert.ok(Number.isInteger(q.perPerson));
-});
-
-t("batismo limitado a uma vez", () => {
-  const j = J({ dbMode: "batismo", picks: { "deep-blue": 3 } });
-  assert.equal(j.picks["deep-blue"], 1);
-});
-
-console.log(`\n${n} testes do Island Builder passaram`);
+console.log(`\n${n} testes da Noronha Edition passaram`);

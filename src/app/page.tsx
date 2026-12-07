@@ -7,6 +7,7 @@ import { Configurator } from "@/components/dayoff/Configurator";
 import { Destinations, Final, MoreWays } from "@/components/dayoff/Closing";
 import { Supply } from "@/components/dayoff/Supply";
 import { Panels } from "@/components/dayoff/Panels";
+import { NoronhaChapter } from "@/components/dayoff/NoronhaChapter";
 
 export default function Home() {
   return (
@@ -22,6 +23,7 @@ export default function Home() {
         <Yacht />
         <Configurator />
         <Destinations />
+        <NoronhaChapter />
         <Supply />
         <MoreWays />
         <Final />

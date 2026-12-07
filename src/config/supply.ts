@@ -3,7 +3,7 @@
    `image: null` = foto de produto ainda não produzida (vira cartaz tipográfico).
    Cada peça lista só a cor que tem foto. Novas cores entram quando forem fotografadas. */
 
-import { ISLAND_PRODUCTS } from "./noronha/supply";
+import { ISLAND_KIT, ISLAND_PRODUCTS } from "./noronha/supply";
 
 export type Variant = { id: string; name: string; hex: string };
 export type Product = {
@@ -19,6 +19,8 @@ export type Product = {
   tile: "sunburn" | "ocean" | "acid" | "midnight";
   drop?: string; // rótulo da coleção no painel (padrão: DROP 001)
   season?: string; // rótulo do cartaz sem foto (padrão: Off season)
+  sizes?: string[]; // tamanhos (a sacola guarda "cor:tamanho")
+  detail?: string; // material e acabamento, no painel da peça
 };
 
 const SUNBURN = { id: "sunburn", name: "Sunburn", hex: "#FF4D00" };
@@ -40,4 +42,11 @@ export const PRODUCTS: Product[] = [
 ];
 
 /* Uma sacola só para o site inteiro: OFF SEASON (Rio e Angra) + ISLAND DROP (Noronha). */
-export const productBySku = (sku: string) => [...PRODUCTS, ...ISLAND_PRODUCTS].find((p) => p.sku === sku);
+/* A sacola guarda a variante como "cor" ou "cor:tamanho". */
+export function variantLabel(p: Product, variant: string) {
+  const [color, size] = variant.split(":");
+  const v = p.variants.find((x) => x.id === color);
+  return [v?.name, size].filter(Boolean).join(" · ");
+}
+
+export const productBySku = (sku: string) => [...PRODUCTS, ...ISLAND_PRODUCTS, ISLAND_KIT].find((p) => p.sku === sku);

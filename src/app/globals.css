@@ -165,39 +165,50 @@ button {
   background: var(--acid);
   color: var(--midnight);
 }
-.nr-hero {
-  --w: 0;
-  height: 220svh;
-}
-.nr-above {
-  transform: scale(calc(1.02 + var(--w) * 0.08));
-  transform-origin: 70% 40%;
-  will-change: transform;
-}
 .nr-water {
-  clip-path: inset(calc((1 - var(--w)) * 100%) 0 0 0);
-  will-change: clip-path;
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 1100ms cubic-bezier(0.65, 0, 0.2, 1);
+}
+.nr-water[data-on="true"] {
+  clip-path: inset(0 0 0 0);
 }
 .nr-waterline {
-  top: calc((1 - var(--w)) * 100%);
-  opacity: calc(clamp(0, var(--w) * 25, 1) - clamp(0, (var(--w) - 0.96) * 25, 1));
+  top: 100%;
+  opacity: 0;
 }
-.nr-line-a {
-  opacity: clamp(0, calc(1 - var(--w) * 2.2), 1);
+@keyframes nr-line {
+  0% { top: 100%; opacity: 1; }
+  88% { opacity: 1; }
+  100% { top: -3px; opacity: 0; }
 }
-.nr-line-b {
-  opacity: clamp(0, calc((var(--w) - 0.55) * 2.6), 1);
+.nr-waterline[data-on="true"] {
+  animation: nr-line 1100ms cubic-bezier(0.65, 0, 0.2, 1) both;
 }
+/* máscara de cinema da coleção: a mídia nova abre de dentro de uma pílula */
+@keyframes nr-pill {
+  from {
+    clip-path: inset(38% 30% 38% 30% round 999px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 0px);
+  }
+}
+.nr-pill-in {
+  animation: nr-pill 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+/* a página troca de capítulo: fundo e tinta em transição */
+.nr-tone {
+  transition: background-color 700ms ease, color 700ms ease;
+}
+.nr-tone[data-tone="midnight"] { background: var(--midnight); color: var(--salt); }
+.nr-tone[data-tone="salt"] { background: var(--salt); color: var(--midnight); }
+.nr-tone[data-tone="acid"] { background: var(--acid); color: var(--midnight); }
+.nr-tone[data-tone="ocean"] { background: var(--ocean); color: var(--salt); }
 @media (max-width: 767px) {
-  .nr-hero {
-    height: 200svh;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .nr-hero {
-    --w: 0 !important;
-    height: 100svh;
-  }
+  .nr-chapter[data-tone="midnight"] { background: var(--midnight); color: var(--salt); }
+  .nr-chapter[data-tone="salt"] { background: var(--salt); color: var(--midnight); }
+  .nr-chapter[data-tone="acid"] { background: var(--acid); color: var(--midnight); }
+  .nr-chapter[data-tone="ocean"] { background: var(--ocean); color: var(--salt); }
 }
 
 /* faixa de texto correndo */
@@ -233,4 +244,36 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* barra de tempo do player do filme */
+.nr-range {
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+.nr-range::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--acid) var(--v, 0%), color-mix(in srgb, var(--salt) 40%, transparent) var(--v, 0%));
+}
+.nr-range::-moz-range-track {
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--acid) var(--v, 0%), color-mix(in srgb, var(--salt) 40%, transparent) var(--v, 0%));
+}
+.nr-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5.5px;
+  border-radius: 50%;
+  background: var(--acid);
+}
+.nr-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--acid);
 }

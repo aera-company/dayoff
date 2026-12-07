@@ -1,109 +1,79 @@
-/* DAYOFF Noronha Edition · catálogo conceitual das experiências.
-   Textos e regras de agenda. Valores ficam em ./pricing.ts.
-   Operação, horários e regras reais dependem dos operadores credenciados
-   e da administração do Parque Nacional Marinho. */
+/* DAYOFF Noronha Edition · THE ISLAND COLLECTION
+   Sete experiências conceituais. Texto, mídia e as atividades que cada uma
+   leva para o builder. Valores ficam em ./pricing.ts, regras em ./rules.ts.
+   Operação, agenda e autorizações dependem de operadores credenciados e da
+   administração do Parque Nacional Marinho: nada aqui é oferta confirmada. */
 
 export type ExpId =
   | "deep-blue" | "ocean-flow" | "water-ride" | "wild-trails"
   | "island-cruise" | "island-table" | "golden-hours";
 
-/* Turnos do dia. Manhã e tarde contam no limite do ritmo; pôr do sol e noite não. */
-export type Slot = "morning" | "afternoon" | "sunset" | "night";
-
-export type DeepBlueMode = "snorkel" | "batismo" | "credenciado";
-
 export type Experience = {
   id: ExpId;
   index: string;
   name: string;
-  short: string;
-  text: string;
-  image: string;
+  kinds: string;      // o que é, em português
+  line: string;       // a frase do brief
+  text: string;       // apoio comercial
+  clip: string;       // loop principal (public/media/noronha/clips)
+  clip2: string;      // segundo loop, detalhe
+  image: string;      // foto de campanha
   alt: string;
-  detail: string; // imagem secundária (equipamento ou ambiente)
-  detailAlt: string;
-  slots: Slot[];
-  max: number; // vezes por jornada
+  tone: "midnight" | "salt" | "acid" | "ocean";
+  note: string;       // condição ou cuidado, sempre visível
+  add: string;        // atividade que o botão "Adicionar à minha jornada" liga
 };
 
 export const EXPERIENCES: Experience[] = [
   {
-    id: "deep-blue", index: "01", name: "Deep Blue", short: "Mergulho, batismo e snorkel.",
-    text: "Primeira vez com cilindro ou mergulho livre na baía. Sempre com instrutor e operadora credenciada.",
-    image: "n09", alt: "Mergulhadora em apneia sob os feixes de sol, com uma tartaruga ao longe",
-    detail: "n10", detailAlt: "Batismo de mergulho com instrutor ao lado, sobre a areia do recife",
-    slots: ["morning", "afternoon"], max: 3,
+    id: "deep-blue", index: "01", name: "Deep Blue", kinds: "Mergulho autônomo · Batismo · Snorkeling",
+    line: "Existe um outro mundo logo abaixo da superfície.",
+    text: "Do primeiro fôlego com cilindro ao mergulho de quem já tem certificação. Sempre com instrutor e operadora credenciada.",
+    clip: "deep-blue", clip2: "deep-blue-2", image: "n09", alt: "Mergulhadora em apneia sob os feixes de sol",
+    tone: "midnight", note: "Fauna só de longe. Mergulho com cilindro pede intervalo antes do voo.", add: "batismo",
   },
   {
-    id: "ocean-flow", index: "02", name: "Ocean Flow", short: "Canoa havaiana.",
-    text: "Seis remos no mesmo tempo, saída antes do sol. Quem aparece no caminho decide o ritmo.",
-    image: "n11", alt: "Quatro amigos e um capitão remando numa canoa havaiana ao amanhecer, Morro do Pico ao fundo",
-    detail: "n06", detailAlt: "Canoa havaiana na areia da Praia do Porto, antes do amanhecer",
-    slots: ["morning"], max: 2,
+    id: "ocean-flow", index: "02", name: "Ocean Flow", kinds: "Canoa havaiana · Remada coletiva · Nascer do sol",
+    line: "Encontre seu ritmo no oceano.",
+    text: "Seis remos no mesmo tempo, saída antes do sol. A ilha acorda de frente para você.",
+    clip: "ocean-flow", clip2: "ocean-flow-2", image: "n24", alt: "Canoa havaiana diante do Morro do Pico ao amanhecer",
+    tone: "salt", note: "Saída ao amanhecer, sujeita ao mar do dia.", add: "canoa",
   },
   {
-    id: "water-ride", index: "03", name: "Water Ride", short: "Bicicleta aquática.",
-    text: "Pedalar em cima do mar transparente, da praia do Porto até onde a ilha deixa.",
-    image: "n12", alt: "Casal pedalando bicicletas aquáticas sobre água turquesa, visto de cima",
-    detail: "n07", detailAlt: "Bicicleta aquática de pedal sobre flutuadores, ancorada em água rasa",
-    slots: ["morning", "afternoon"], max: 2,
+    id: "water-ride", index: "03", name: "Water Ride", kinds: "Bicicleta aquática",
+    line: "Duas rodas. Outra perspectiva.",
+    text: "Pedalar em cima da água transparente, no ritmo da conversa.",
+    clip: "water-ride", clip2: "water-ride-2", image: "n12", alt: "Casal pedalando bicicletas aquáticas, visto de cima",
+    tone: "acid", note: "Equipamento conceitual: o modelo final segue o do operador local.", add: "bike",
   },
   {
-    id: "wild-trails", index: "04", name: "Wild Trails", short: "Trilhas e mirantes.",
-    text: "Terra vermelha, mata seca e o Atlântico inteiro lá embaixo.",
-    image: "n13", alt: "Casal subindo uma trilha de terra vermelha sobre uma baía turquesa",
-    detail: "n02", detailAlt: "Baía do Sancho vista do alto do penhasco, com dois nadadores minúsculos",
-    slots: ["morning", "afternoon"], max: 3,
+    id: "wild-trails", index: "04", name: "Wild Trails", kinds: "Trilhas · Mirantes · Exploração da ilha",
+    line: "Os melhores caminhos nem sempre estão no mapa.",
+    text: "Terra vermelha, mata seca e o Atlântico inteiro lá embaixo. Com guia e no horário certo.",
+    clip: "wild-trails", clip2: "wild-trails-2", image: "n13", alt: "Casal subindo uma trilha de terra vermelha sobre a baía",
+    tone: "midnight", note: "Várias trilhas do parque exigem agendamento e guia credenciado.", add: "trilha",
   },
   {
-    id: "island-cruise", index: "05", name: "Island Cruise", short: "Passeio pela costa.",
-    text: "A ilha vista do mar, com tempo para parar e olhar.",
-    image: "n14", alt: "Dois amigos na proa de um barco de madeira apontando para o mar",
-    detail: "n01", detailAlt: "Morro do Pico visto do mar na primeira luz do dia",
-    slots: ["morning", "afternoon"], max: 1,
+    id: "island-cruise", index: "05", name: "Island Cruise", kinds: "Passeio náutico · Descoberta da costa",
+    line: "Noronha, vista de outro lugar.",
+    text: "A costa pelo lado do mar, em barco da ilha, com tempo para parar e olhar.",
+    clip: "island-cruise", clip2: "island-cruise-2", image: "n29", alt: "Os quatro amigos na proa de um barco ao entardecer",
+    tone: "ocean", note: "Saída privativa só quando o operador confirmar.", add: "barco",
   },
   {
-    id: "island-table", index: "06", name: "Island Table", short: "Gastronomia local.",
-    text: "Peixe do dia, mesa comprida, gente da ilha cozinhando.",
-    image: "n15", alt: "Dois casais rindo à mesa com peixe na brasa, mandioca e limão, o mar ao fundo",
-    detail: "n03", detailAlt: "Basalto vulcânico com espuma do mar",
-    slots: ["night"], max: 6,
+    id: "island-table", index: "06", name: "Island Table", kinds: "Gastronomia · Hospitalidade · Sabores locais",
+    line: "O melhor da ilha também está à mesa.",
+    text: "Peixe do dia na brasa, mesa comprida, gente da ilha cozinhando.",
+    clip: "island-table", clip2: "island-table-2", image: "n15", alt: "Dois casais à mesa com peixe na brasa e o mar ao fundo",
+    tone: "salt", note: "Casas e cardápios entram com os parceiros locais.", add: "jantar",
   },
   {
-    id: "golden-hours", index: "07", name: "Golden Hours", short: "Pôr do sol e celebração.",
-    text: "O dia termina devagar. A conversa, não.",
-    image: "n16", alt: "Dois casais sentados na pedra olhando o pôr do sol ao lado do Morro Dois Irmãos",
-    detail: "n05", detailAlt: "Mulher saindo da água e respirando, com o Morro Dois Irmãos ao fundo",
-    slots: ["sunset"], max: 6,
+    id: "golden-hours", index: "07", name: "Golden Hours", kinds: "Sunset · Encontros · Celebrações",
+    line: "Alguns dias merecem terminar devagar.",
+    text: "O sol desce atrás do Dois Irmãos. A conversa continua.",
+    clip: "golden-hours", clip2: "golden-hours-2", image: "n16", alt: "Dois casais na pedra olhando o pôr do sol ao lado do Morro Dois Irmãos",
+    tone: "acid", note: "Mirantes têm lotação e horário: chegue cedo.", add: "sunset",
   },
 ];
-
-export const DEEP_BLUE_MODES: { id: DeepBlueMode; name: string; scuba: boolean }[] = [
-  { id: "snorkel", name: "Snorkel", scuba: false },
-  { id: "batismo", name: "Batismo", scuba: true },
-  { id: "credenciado", name: "Mergulho credenciado", scuba: true },
-];
-
-export const RHYTHMS = [
-  { id: "selvagem", name: "Selvagem", perDay: 3 },
-  { id: "equilibrado", name: "Equilibrado", perDay: 2 },
-  { id: "devagar", name: "Devagar", perDay: 1 },
-] as const;
-export type RhythmId = (typeof RHYTHMS)[number]["id"];
-
-export const OCCASIONS = [
-  { id: "nenhuma", name: "Nenhuma" },
-  { id: "aniversario", name: "Aniversário" },
-  { id: "lua-de-mel", name: "Lua de mel" },
-  { id: "amigos", name: "Amigos" },
-] as const;
-export type OccasionId = (typeof OCCASIONS)[number]["id"];
-
-export const SLOT_NAMES: Record<Slot, string> = {
-  morning: "Manhã",
-  afternoon: "Tarde",
-  sunset: "Pôr do sol",
-  night: "Noite",
-};
 
 export const expById = (id: ExpId) => EXPERIENCES.find((e) => e.id === id)!;

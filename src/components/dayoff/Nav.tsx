@@ -6,11 +6,11 @@ import { usePathname } from "next/navigation";
 import { scrollToId, useDayoff } from "@/lib/store";
 
 const NORONHA_LINKS = [
-  ["campaign", "Campanha"],
-  ["experiences", "Experiências"],
-  ["table", "Mesa"],
+  ["collection", "Coleção"],
+  ["journey", "Jornada"],
   ["builder", "Monte a sua"],
   ["supply", "Supply"],
+  ["film", "Filme"],
 ] as const;
 
 const LINKS = [
@@ -73,6 +73,13 @@ export function Nav() {
                   <button type="button" onClick={() => go(id)} className="label hover:underline hover:underline-offset-4">{name}</button>
                 </li>
               ))}
+              {!noronha && (
+                <li>
+                  <Link href="/noronha" className="label inline-flex items-center gap-2 rounded-full border border-current px-3 py-1.5 hover:bg-white hover:text-black">
+                    Noronha Edition
+                  </Link>
+                </li>
+              )}
             </ul>
             <button type="button" onClick={() => openPanel("bag")} className="label hover:underline hover:underline-offset-4" aria-label={`Sacola, ${bagCount} itens`}>
               <span className="hidden sm:inline">Sacola </span>({bagCount})
@@ -106,7 +113,10 @@ export function Nav() {
               <Link href="/" onClick={() => setOpen(false)} className="underline underline-offset-4">Rio · Angra</Link>
             </p>
           ) : (
-            <p className="label">Ocean Playground · Rio de Janeiro · Angra dos Reis</p>
+            <p className="label flex flex-wrap items-center justify-between gap-3">
+              <span>Ocean Playground · Rio de Janeiro · Angra dos Reis</span>
+              <Link href="/noronha" onClick={() => setOpen(false)} className="rounded-full bg-acid px-3 py-1.5 text-midnight">Noronha Edition</Link>
+            </p>
           )}
         </div>
       )}
