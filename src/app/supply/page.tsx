@@ -37,7 +37,7 @@ export default function SupplyPage() {
             </nav>
           </div>
         </section>
-        <Supply id="summer-drop" season="SUMMER DROP" name="Rio & Angra" />
+        <Supply id="summer-drop" name="Rio & Angra" />
         <div className="h-px bg-midnight/15" />
         <Drop id="island-drop" />
         <p className="label bg-salt px-4 pb-16 text-midnight/55 md:px-8">Coleções conceituais · preços demonstrativos · sem checkout nesta fase · imagens geradas com IA</p>
