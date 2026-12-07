@@ -31,17 +31,17 @@ export function ProductArt({ p, variant, small = false }: { p: Product; variant?
   );
 }
 
-export function Supply() {
+export function Supply({ id = "supply", season = DROP.season, name = DROP.name }: { id?: string; season?: string; name?: string } = {}) {
   const { openPanel, addToBag, notify, bagCount } = useDayoff();
   return (
-    <section id="supply" className="relative bg-salt px-4 pb-24 pt-24 md:px-8 md:pb-36 md:pt-36">
+    <section id={id} className="relative bg-salt px-4 pb-24 pt-24 md:px-8 md:pb-36 md:pt-36">
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div>
           <Reveal><Tag className="text-sunburn">DAYOFF Supply</Tag></Reveal>
-          <h2 className="display mt-6 text-[17vw] md:text-[10.4vw]">{DROP.season}<span className="text-sunburn">.</span></h2>
+          <h2 className="display mt-6 text-[17vw] md:text-[10.4vw]">{season}<span className="text-sunburn">.</span></h2>
         </div>
         <div className="md:pb-4 md:text-right">
-          <p className="display text-[9vw] text-ocean md:text-[3.2vw]">{DROP.name}</p>
+          <p className="display text-[9vw] text-ocean md:text-[3.2vw]">{name}</p>
           <p className="mt-3 max-w-[32ch] text-[16px] font-medium leading-snug text-midnight/70 md:ml-auto">
             O que sobra do dia quando o dia acaba. Nove peças para levar o mar para a segunda-feira.
           </p>

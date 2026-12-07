@@ -10,10 +10,10 @@ import { Pic } from "./media";
 /* SECTION · DAYOFF SUPPLY · ISLAND DROP · capítulo Salt, e-commerce editorial.
    Nove peças. Sem foto de produto ainda: cartaz tipográfico identificado, com
    a foto de campanha em que a peça aparece no hover. Sacola demonstrativa. */
-export function Drop() {
+export function Drop({ id = "supply" }: { id?: string } = {}) {
   const { openPanel, bagCount } = useDayoff();
   return (
-    <section id="supply" className="relative bg-salt px-4 pb-24 pt-24 text-midnight md:px-8 md:pb-36 md:pt-36">
+    <section id={id} className="relative bg-salt px-4 pb-24 pt-24 text-midnight md:px-8 md:pb-36 md:pt-36">
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div>
           <Reveal><Tag className="text-ocean">DAYOFF Supply</Tag></Reveal>

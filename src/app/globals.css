@@ -277,3 +277,129 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   border-radius: 50%;
   background: var(--acid);
 }
+
+/* ============================================================
+   GLOBAL HOME · CHOOSE YOUR ESCAPE
+   --seam: posição da costura (0 a 100%). A costura é diagonal no
+   desktop e horizontal inclinada no celular; tudo anima por ela.
+   ============================================================ */
+@property --seam {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+.gh {
+  --tilt: 4.5vw;
+  transition: --seam 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.gh[data-leaving] {
+  transition-duration: 520ms;
+  transition-timing-function: cubic-bezier(0.25, 0.45, 0.1, 1);
+}
+.gh-territory {
+  position: absolute;
+  inset: 0;
+}
+.gh-media {
+  transition: scale 1200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.gh-territory[data-on="true"] .gh-media {
+  scale: 1.03;
+}
+.gh-reveal {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 700ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 500ms ease;
+}
+.gh-reveal.gh-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.gh-territory h2 {
+  transition: font-size 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.gh-knob {
+  transition: left 700ms cubic-bezier(0.3, 1.4, 0.5, 1), background-color 500ms ease;
+}
+.gh-territory:focus-visible {
+  outline: none;
+}
+.gh-territory:focus-visible .gh-copy h2 {
+  text-decoration: underline;
+  text-decoration-thickness: 4px;
+  text-underline-offset: 10px;
+}
+
+/* celular: dois territórios empilhados, costura levemente inclinada */
+.gh-left {
+  clip-path: polygon(0 0, 100% 0, 100% calc(var(--seam) - 2.5svh), 0 calc(var(--seam) + 2.5svh));
+}
+.gh-right {
+  clip-path: polygon(0 calc(var(--seam) + 2.5svh), 100% calc(var(--seam) - 2.5svh), 100% 100%, 0 100%);
+}
+.gh-left .gh-media {
+  translate: 0 calc((var(--seam) - 100%) / 2);
+}
+.gh-right .gh-media {
+  translate: 0 calc(var(--seam) / 2);
+}
+.gh-left .gh-copy {
+  bottom: calc(100% - var(--seam) + 3svh);
+  max-width: 100%;
+}
+.gh-switch {
+  left: 50%;
+  top: var(--seam);
+  translate: -50% -50%;
+}
+.gh-knob[data-pos="none"] { left: 32px; }
+.gh-knob[data-pos="rio-angra"] { left: 8px; }
+.gh-knob[data-pos="noronha"] { left: 56px; }
+
+@media (min-width: 768px) {
+  .gh-left {
+    clip-path: polygon(0 0, calc(var(--seam) + var(--tilt)) 0, calc(var(--seam) - var(--tilt)) 100%, 0 100%);
+  }
+  .gh-right {
+    clip-path: polygon(calc(var(--seam) + var(--tilt)) 0, 100% 0, 100% 100%, calc(var(--seam) - var(--tilt)) 100%);
+  }
+  .gh-left .gh-media {
+    translate: calc((var(--seam) - 100%) / 2) 0;
+  }
+  .gh-right .gh-media {
+    translate: calc(var(--seam) / 2) 0;
+  }
+  .gh-left .gh-copy {
+    bottom: 0;
+    max-width: calc(var(--seam) - var(--tilt) - 2vw);
+  }
+  .gh-right .gh-copy {
+    max-width: calc(100% - var(--seam) - var(--tilt) - 2vw);
+  }
+  .gh-territory[data-off="true"] h2 {
+    font-size: min(3.6vw, 62px);
+  }
+  .gh-seam {
+    left: 0;
+    right: 0;
+    background: var(--salt);
+    clip-path: polygon(calc(var(--seam) + var(--tilt) - 1px) 0, calc(var(--seam) + var(--tilt) + 1px) 0, calc(var(--seam) - var(--tilt) + 1px) 100%, calc(var(--seam) - var(--tilt) - 1px) 100%);
+    opacity: 0.85;
+  }
+  .gh-switch {
+    left: var(--seam);
+    top: 50%;
+  }
+  .gh-knob[data-pos="none"] { left: 48px; }
+  .gh-knob[data-pos="rio-angra"] { left: 12px; }
+  .gh-knob[data-pos="noronha"] { left: 84px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gh,
+  .gh-knob,
+  .gh-media,
+  .gh-reveal,
+  .gh-territory h2 {
+    transition: none;
+  }
+}
