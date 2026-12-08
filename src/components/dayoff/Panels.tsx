@@ -176,7 +176,8 @@ function ProductView({ sku }: { sku: string }) {
       <h3 className="display mt-2 text-[40px]">{p.name}</h3>
       <p className="mt-2 text-[15px] font-semibold">{p.kind}</p>
       <p className="mt-1 text-[15px] leading-snug text-midnight/65">{p.line}</p>
-      {p.detail && <p className="label mt-3 leading-relaxed text-midnight/55">{p.detail}</p>}
+      {p.colorway && <p className="label mt-3 text-midnight/60">Cor · {p.colorway}</p>}
+      {p.detail && <p className="mt-3 text-[13px] leading-snug text-midnight/60">{p.detail}</p>}
       {p.sizes && (
         <div role="radiogroup" aria-label="Tamanho" className="mt-5 flex items-center gap-2">
           {p.sizes.map((s) => (
@@ -200,7 +201,7 @@ function ProductView({ sku }: { sku: string }) {
       <button type="button" onClick={() => { addToBag(p.sku, size ? `${variant}:${size}` : variant); notify(`${p.name} na sacola`); }} className="mt-5 h-14 w-full rounded-full bg-midnight text-[14px] font-extrabold uppercase tracking-[0.06em] text-salt hover:bg-sunburn">
         Adicionar à sacola
       </button>
-      <p className="mt-3 text-[12px] leading-snug text-midnight/60">Coleção conceitual, preço demonstrativo. Sem checkout nesta fase.</p>
+      <p className="mt-3 text-[12px] leading-snug text-midnight/60">{p.fit === "contain" ? "Foto conceitual de estúdio gerada com IA, não é produto fabricado. Logotipo provisório. " : ""}Coleção conceitual, preço demonstrativo. Sem checkout nesta fase.</p>
     </div>
   );
 }

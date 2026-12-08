@@ -1,36 +1,63 @@
 /* DAYOFF SUPPLY · ISLAND DROP (Noronha Edition) · MADE FOR THE ESCAPE
-   Coleção conceitual de nove peças. Preços demonstrativos. Sem checkout.
-   Fotos de produto individuais ainda não existem: `image: null` vira cartaz
-   tipográfico identificado como "Foto em produção" (nada de mockup).
-   `alt` = foto de campanha em que a peça aparece em uso, quando existe.
-   Prompts para as fotos de produto: DAYOFF_NORONHA/06_DIGITAL_EXPERIENCE/ASSETS/ISLAND_DROP_PROMPTS.md */
+   Nove peças conceituais. Fotos: packshots de estúdio do asset pack
+   DAYOFF_ISLAND_DROP_ASSET_PACK_V01 (imagens geradas, não são produto
+   fabricado), retocadas por tools/build_island_drop_media.py para tirar
+   ®/™ e alegações técnicas sem validação. Logotipo nas peças: provisório,
+   gerado; troca quando chegar o vetor oficial.
+   Regras do pack (03_INTEGRACAO/PENDENCIAS_QA.md): uma cor por peça (a da
+   foto), sem tamanhos, materiais, medidas, capacidade, proteção UV,
+   impermeabilidade ou desempenho térmico. Sem foto de uso: nenhuma das
+   referências de lifestyle confere exatamente com o packshot ainda.
+   Preços demonstrativos. Sem checkout. */
 import type { Product } from "../supply";
 
-const ACID = { id: "acid", name: "Acid Sun", hex: "#DFFF36" };
 const OCEAN = { id: "ocean", name: "Ocean Blue", hex: "#003BFF" };
 const SALT = { id: "salt", name: "Salt", hex: "#F5F2E9" };
 const MIDNIGHT = { id: "midnight", name: "Midnight", hex: "#111111" };
-const N = (id: string) => `/media/noronha/img/${id}.webp`;
-const WEAR = ["P", "M", "G", "GG"];
+const SUNBURN = { id: "sunburn", name: "Sunburn", hex: "#FF4D00" };
+const P = (sku: string) => `/media/supply/island/${sku}.webp`;
+const PM = (sku: string) => `/media/supply/island/${sku}_m.webp`;
 
 export const ISLAND_DROP = { season: "ISLAND DROP", name: "MADE FOR THE ESCAPE" };
 
-const base = { drop: "ISLAND DROP", season: "Island drop", image: null } as const;
+export const ISLAND_CATEGORIES = [
+  { id: "all", name: "Todas" },
+  { id: "wear", name: "Vestir" },
+  { id: "water", name: "Água" },
+  { id: "carry", name: "Levar" },
+] as const;
+
+const base = { drop: "ISLAND DROP", season: "Island drop", alt: null, fit: "contain" } as const;
+const pic = (sku: string, bg: string) => ({ image: P(sku), imageM: PM(sku), bg });
 
 export const ISLAND_PRODUCTS: Product[] = [
-  { ...base, sku: "wild-tee", index: "01", name: "Wild Tee", kind: "Camiseta oversized", line: "Algodão pesado. O logo fica atrás, onde ninguém procura.", detail: "Algodão 240 g, gola alta, estampa nas costas.", price: 260, alt: N("n17"), variants: [SALT, MIDNIGHT], sizes: WEAR, tile: "midnight" },
-  { ...base, sku: "ocean-skin", index: "02", name: "Ocean Skin", kind: "Rash guard técnico", line: "O sol de Noronha não perdoa. Ela também não.", detail: "Lycra com proteção UV, manga longa, costura plana.", price: 340, alt: N("n11"), variants: [ACID, OCEAN], sizes: WEAR, tile: "ocean" },
-  { ...base, sku: "island-shorts", index: "03", name: "Island Shorts", kind: "Bermuda outdoor", line: "Da trilha para a água sem trocar de roupa.", detail: "Ripstop de secagem rápida, bolso com zíper.", price: 290, alt: N("n22"), variants: [ACID, MIDNIGHT], sizes: WEAR, tile: "acid" },
-  { ...base, sku: "explorer-cap", index: "04", name: "Explorer Cap", kind: "Boné técnico", line: "Dobra no bolso, abre no mirante.", detail: "Nylon leve, fecho Acid, OFF bordado atrás.", price: 190, alt: N("n27"), variants: [MIDNIGHT, ACID], tile: "midnight" },
-  { ...base, sku: "deep-mask", index: "05", name: "Deep Mask", kind: "Máscara de mergulho", line: "Tira Acid para você achar no fundo da bolsa.", detail: "Vidro temperado, saia de silicone, tira ajustável.", price: 420, alt: N("n08"), variants: [MIDNIGHT], tile: "acid" },
-  { ...base, sku: "wild-bag", index: "06", name: "Wild Bag", kind: "Dry bag impermeável, 20 L", line: "Vinte litros secos dentro, o mar inteiro fora.", detail: "Lona soldada, fecho de enrolar, alças de mochila.", price: 380, alt: N("n28"), variants: [MIDNIGHT, ACID], tile: "midnight" },
-  { ...base, sku: "island-bottle", index: "07", name: "Island Bottle", kind: "Garrafa térmica, 750 ml", line: "Gelada até o último mirante.", detail: "Aço inox de parede dupla, tampa com alça.", price: 230, alt: null, variants: [MIDNIGHT, SALT], tile: "ocean" },
-  { ...base, sku: "trail-kit", index: "08", name: "Trail Kit", kind: "Kit de acessórios", line: "O pequeno que faz falta quando não está lá.", detail: "Estojo, mosquetão, cordão e bolsa estanque de celular.", price: 210, alt: N("n18"), variants: [SALT], tile: "acid" },
-  { ...base, sku: "island-towel", index: "09", name: "Ocean Towel", kind: "Toalha premium", line: "Seca rápido. Volta para a areia no dia seguinte.", detail: "Algodão de trama aberta, 100 × 180 cm.", price: 310, alt: N("n20"), variants: [SALT, OCEAN], tile: "ocean" },
+  { ...base, ...pic("wild-tee", "#f2ece7"), sku: "wild-tee", index: "01", name: "Wild Tee", kind: "Camiseta oversized", category: "wear",
+    line: "O Morro do Pico no peito, Noronha embaixo.", colorway: "Salt", variants: [SALT], price: 260, tile: "midnight" },
+  { ...base, ...pic("ocean-skin", "#f2ede5"), sku: "ocean-skin", index: "02", name: "Ocean Skin", kind: "Rash guard de manga longa", category: "water",
+    line: "Manga longa para o dia inteiro dentro e fora d'água.", colorway: "Ocean Blue / Midnight", variants: [OCEAN], price: 340, tile: "ocean" },
+  { ...base, ...pic("island-shorts", "#f3efec"), sku: "island-shorts", index: "03", name: "Island Shorts", kind: "Bermuda técnica", category: "wear",
+    line: "Da trilha para a água, cordão Acid.", colorway: "Midnight / Acid Sun", variants: [MIDNIGHT], price: 290, tile: "midnight" },
+  { ...base, ...pic("explorer-cap", "#f2eae3"), sku: "explorer-cap", index: "04", name: "Explorer Cap", kind: "Boné técnico", category: "wear",
+    line: "Aba curva, cor de fim de tarde.", colorway: "Sunburn", variants: [SUNBURN], price: 190, tile: "midnight" },
+  { ...base, ...pic("deep-mask", "#f2eee9"), sku: "deep-mask", index: "05", name: "Deep Mask", kind: "Máscara de mergulho", category: "water",
+    line: "Moldura Acid para achar no fundo da bolsa.", colorway: "Midnight / Acid Sun", variants: [MIDNIGHT], price: 420, tile: "acid",
+    detail: "Peça conceitual, não certificada. Equipamento de mergulho é sempre orientado pela operadora." },
+  { ...base, ...pic("wild-bag", "#f2ece5"), sku: "wild-bag", index: "06", name: "Wild Bag", kind: "Bolsa de praia / tote", category: "carry",
+    line: "Toalha, máscara, protetor e o resto do dia.", colorway: "Ocean Blue / Midnight", variants: [OCEAN], price: 380, tile: "ocean" },
+  { ...base, ...pic("island-bottle", "#f1ebe5"), sku: "island-bottle", index: "07", name: "Island Bottle", kind: "Garrafa térmica", category: "carry",
+    line: "Vai na trilha, no barco e na mesa.", colorway: "Ocean Blue / Acid Sun", variants: [OCEAN], price: 230, tile: "ocean" },
+  { ...base, ...pic("trail-kit", "#ece5e1"), sku: "trail-kit", index: "08", name: "Trail Kit", kind: "Pochete, bolsa compacta e mosquetão de acessórios", category: "carry",
+    line: "O pequeno que faz falta quando não está lá.", colorway: "Midnight / Acid Sun", variants: [MIDNIGHT], price: 210, tile: "acid",
+    detail: "O mosquetão serve para prender acessórios. Não é equipamento de escalada nem de segurança." },
+  { ...base, ...pic("island-towel", "#ebe3da"), sku: "island-towel", index: "09", name: "Ocean Towel", kind: "Toalha de praia oversized", category: "water",
+    line: "Para estender na areia depois do último mergulho.", colorway: "Ocean Blue / Acid Sun", variants: [OCEAN], price: 310, tile: "ocean" },
 ];
 
-/* Island Experience Kit: uma escolha só no builder (etapa 05). */
+/* Island Experience Kit: uma escolha só no builder (etapa 05). A imagem é a
+   composição dos quatro packshots, sem foto inventada do kit. */
 export const ISLAND_KIT: Product = {
-  ...base, sku: "island-kit", index: "KIT", name: "Island Experience Kit", kind: "Wild Bag, Explorer Cap, Island Bottle e Ocean Towel",
-  line: "A ilha inteira numa bolsa só.", detail: "Quatro peças da coleção, entregues na chegada.", price: 990, alt: N("n18"), variants: [MIDNIGHT], tile: "acid",
+  ...base, image: null, imageM: null, bg: "#f2ece5", sku: "island-kit", index: "KIT", name: "Island Experience Kit",
+  kind: "Wild Bag, Explorer Cap, Island Bottle e Ocean Towel", category: "carry",
+  line: "Quatro peças da coleção, entregues na chegada.", colorway: "Coleção Island Drop", variants: [MIDNIGHT], price: 990, tile: "acid",
+  gallery: ["wild-bag", "explorer-cap", "island-bottle", "island-towel"].map(PM),
 };

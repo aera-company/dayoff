@@ -88,7 +88,7 @@ export function DayoffProvider({ children }: { children: React.ReactNode }) {
         const hasLink = /[#&]d=/.test(window.location.hash);
         const c = !hasLink ? window.localStorage.getItem(KEY_CONFIG) : null;
         const b = JSON.parse(window.localStorage.getItem(KEY_BAG) || "[]") as BagItem[];
-        const bag = Array.isArray(b) ? b.filter((x) => x && productBySku(x.sku) && x.qty > 0).map((x) => ({ sku: x.sku, variant: String(x.variant), qty: Math.min(99, Math.round(x.qty)) })) : [];
+        const bag = Array.isArray(b) ? b.filter((x) => { const p = x && productBySku(x.sku); return !!p && x.qty > 0 && p.variants.some((v) => v.id === String(x.variant).split(":")[0]); }).map((x) => ({ sku: x.sku, variant: productBySku(x.sku)!.sizes ? String(x.variant) : String(x.variant).split(":")[0], qty: Math.min(99, Math.round(x.qty)) })) : [];
         dispatch({ type: "restore", config: c ? decodeConfig(c) : null, bag });
       } catch { /* sem armazenamento */ }
       setReady(true);

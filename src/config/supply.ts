@@ -19,8 +19,14 @@ export type Product = {
   tile: "sunburn" | "ocean" | "acid" | "midnight";
   drop?: string; // rótulo da coleção no painel (padrão: DROP 001)
   season?: string; // rótulo do cartaz sem foto (padrão: Summer drop)
-  sizes?: string[]; // tamanhos (a sacola guarda "cor:tamanho")
-  detail?: string; // material e acabamento, no painel da peça
+  sizes?: string[]; // tamanhos (a sacola guarda "cor:tamanho"); só quando confirmados
+  detail?: string; // observação no painel da peça
+  fit?: "cover" | "contain"; // packshot de estúdio: contain, sem cortar
+  bg?: string; // fundo do quadro do packshot (o mesmo do estúdio)
+  imageM?: string | null; // versão leve para grade e celular
+  colorway?: string; // nome da combinação de cores da foto
+  category?: string; // filtro da vitrine
+  gallery?: string[]; // composição (kit)
 };
 
 const SUNBURN = { id: "sunburn", name: "Sunburn", hex: "#FF4D00" };

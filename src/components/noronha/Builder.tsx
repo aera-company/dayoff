@@ -11,6 +11,7 @@ import { useIsland } from "@/lib/island-store";
 import { brl } from "@/lib/quote";
 import { useDayoff } from "@/lib/store";
 import { Stepper, Switch, Tag } from "../dayoff/ui";
+import { ProductArt } from "../dayoff/Supply";
 import { Clip, Pic } from "./media";
 
 /* SECTION · BUILD YOUR ISLAND ESCAPE · Island Experience Builder.
@@ -128,36 +129,47 @@ function ActivityStep({ step }: { step: StepId }) {
 /* ---------- etapa 05 ---------- */
 function SupplyStep() {
   const { bag, addToBag, setBagQty, openPanel, notify } = useDayoff();
-  const qty = (sku: string) => bag.filter((b) => b.sku === sku).reduce((s, b) => s + b.qty, 0);
+  const qty = (sku: string) => bag.filter((b) => b.sku === sku).reduce((t, b) => t + b.qty, 0);
   const kitOn = qty(ISLAND_KIT.sku) > 0;
+  const step = "grid h-10 w-10 shrink-0 place-items-center rounded-full border border-salt/30 text-lg leading-none hover:border-acid hover:bg-acid hover:text-midnight";
   return (
     <div>
-      <div className="flex items-center gap-4 rounded-[10px] bg-acid p-5 text-midnight">
+      <div className="flex items-center gap-4 rounded-[10px] bg-acid p-4 text-midnight md:p-5">
         <Switch on={kitOn} onChange={(v) => { if (v) addToBag(ISLAND_KIT.sku, "midnight"); else setBagQty(ISLAND_KIT.sku, "midnight", 0); }} label={ISLAND_KIT.name} />
+        <div className="hidden h-16 w-16 shrink-0 overflow-hidden rounded-[6px] sm:block"><ProductArt p={ISLAND_KIT} small /></div>
         <div className="min-w-0 flex-1">
-          <p className="display text-[26px] md:text-[30px]">{ISLAND_KIT.name}</p>
-          <p className="mt-2 text-[14px] font-medium leading-snug">{ISLAND_KIT.kind}. {ISLAND_KIT.detail}</p>
+          <p className="display text-[22px] md:text-[28px]">{ISLAND_KIT.name}</p>
+          <p className="mt-1 text-[13px] font-medium leading-snug">{ISLAND_KIT.kind}. {ISLAND_KIT.line}</p>
         </div>
-        <span className="text-[17px] font-extrabold tabular-nums">{brl(ISLAND_KIT.price)}</span>
+        <span className="text-[16px] font-extrabold tabular-nums">{brl(ISLAND_KIT.price)}</span>
       </div>
       <ul className="mt-2 grid sm:grid-cols-2 sm:gap-x-6">
         {ISLAND_PRODUCTS.map((p) => {
           const n = qty(p.sku);
+          const v = p.variants[0].id;
           return (
-            <li key={p.sku} className="flex items-center gap-3 border-t border-salt/15 py-3.5">
-              <span className="label w-6 text-acid">{p.index}</span>
+            <li key={p.sku} className="flex items-center gap-3 border-t border-salt/15 py-3">
+              <button type="button" onClick={() => openPanel({ product: p.sku })} className="h-16 w-14 shrink-0 overflow-hidden rounded-[6px]" aria-label={`Ver ${p.name}`}>
+                <ProductArt p={p} small />
+              </button>
               <button type="button" onClick={() => openPanel({ product: p.sku })} className="min-w-0 flex-1 text-left hover:text-acid">
                 <span className="block truncate text-[16px] font-extrabold leading-tight">{p.name}</span>
-                <span className="block text-[12px] text-salt/55">{p.kind} · {brl(p.price)}</span>
+                <span className="block truncate text-[12px] text-salt/55">{p.colorway} · {brl(p.price)}</span>
               </button>
-              {n > 0 && <span className="label rounded-full bg-acid px-2.5 py-1 text-midnight">{n}</span>}
-              <button type="button" aria-label={`Adicionar ${p.name}`} onClick={() => { if (p.sizes) openPanel({ product: p.sku }); else { addToBag(p.sku, p.variants[0].id); notify(`${p.name} na sacola`); } }}
-                className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-salt/30 text-xl leading-none hover:border-acid hover:bg-acid hover:text-midnight">+</button>
+              {n > 0 ? (
+                <div className="flex items-center gap-2" role="group" aria-label={`Quantidade: ${p.name}`}>
+                  <button type="button" className={step} onClick={() => setBagQty(p.sku, v, n - 1)} aria-label={`Menos: ${p.name}`}>−</button>
+                  <span className="w-5 text-center text-[16px] font-extrabold tabular-nums" aria-live="polite">{n}</span>
+                  <button type="button" className={step} onClick={() => addToBag(p.sku, v)} aria-label={`Mais: ${p.name}`}>+</button>
+                </div>
+              ) : (
+                <button type="button" aria-label={`Adicionar ${p.name}`} onClick={() => { addToBag(p.sku, v); notify(`${p.name} na sacola`); }} className={step}>+</button>
+              )}
             </li>
           );
         })}
       </ul>
-      <p className="mt-4 text-[13px] leading-snug text-salt/55">Peças com tamanho abrem o detalhe para você escolher. Coleção conceitual, sem checkout nesta fase.</p>
+      <p className="mt-4 text-[13px] leading-snug text-salt/55">As peças entram na estimativa da jornada e na sacola do site. Coleção conceitual, fotos geradas com IA, sem checkout nesta fase.</p>
     </div>
   );
 }
@@ -297,7 +309,7 @@ export function Builder() {
           <div className="md:sticky md:top-20">
             <div className="relative aspect-[16/10] overflow-hidden rounded-[6px] bg-salt/5 md:aspect-[4/5] md:max-h-[50svh] md:w-full">
               <div key={visual.key} className="nr-pill-in absolute inset-0">
-                {visual.clip ? <Clip id={visual.clip} /> : <Pic id={visual.image} alt="" sizes="(min-width:768px) 40vw, 100vw" />}
+                {tab === "supply" && !fa ? <ProductArt p={ISLAND_KIT} /> : visual.clip ? <Clip id={visual.clip} /> : <Pic id={visual.image} alt="" sizes="(min-width:768px) 40vw, 100vw" />}
               </div>
               <div className="absolute inset-0 bg-gradient-to-t from-midnight/75 via-transparent to-transparent" />
               <p className="display absolute bottom-4 left-4 right-4 text-[7vw] md:text-[2.6vw]">{visual.name}<span className="text-acid">.</span></p>

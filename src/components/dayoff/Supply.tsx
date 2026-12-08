@@ -14,7 +14,32 @@ const TILE = {
 
 /* Peça com foto: a foto. Peça sem foto ainda: um cartaz tipográfico da
    coleção, identificado como "foto em produção" (nada de mockup inventado). */
-export function ProductArt({ p, variant, small = false }: { p: Product; variant?: string; small?: boolean }) {
+export function ProductArt({ p, variant, small = false, eager = false }: { p: Product; variant?: string; small?: boolean; eager?: boolean }) {
+  // kit: composição dos packshots das peças, sem foto inventada
+  if (p.gallery?.length)
+    return (
+      <div className="grid h-full w-full grid-cols-2 gap-[2px]" style={{ background: p.bg ?? "#f2ece5" }}>
+        {p.gallery.map((src) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={src} src={src} alt="" loading="lazy" className="h-full w-full object-contain p-[8%]" style={{ background: p.bg ?? "#f2ece5" }} />
+        ))}
+      </div>
+    );
+  if (p.image && p.fit === "contain")
+    return (
+      <div className="h-full w-full" style={{ background: p.bg ?? "#f2ece5" }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={img(p.image)}
+          srcSet={p.imageM ? `${p.imageM} 720w, ${img(p.image)} 1440w` : undefined}
+          sizes={small ? "80px" : "(min-width: 768px) 33vw, 50vw"}
+          alt={small ? "" : `${p.name}, ${p.kind}. Foto conceitual de estúdio`}
+          loading={eager ? "eager" : "lazy"}
+          decoding="async"
+          className={`h-full w-full object-contain ${small ? "p-[6%]" : "p-[7%] transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:scale-[1.04]"}`}
+        />
+      </div>
+    );
   if (p.image)
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={img(p.image)} alt={small ? "" : p.name} loading="lazy" className="h-full w-full object-cover" />;
